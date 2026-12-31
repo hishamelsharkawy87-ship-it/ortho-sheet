@@ -2550,3 +2550,173 @@
   };
 })();
 </script>
+<script>
+/* ===== metacarpal / metatarsal / phalanx / Pott's / reduction ===== */
+(() => {
+  const $ = id => document.getElementById(id);
+  const ORD = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th" };
+  const newFx = () => ({ num: "", part: "", type: "" });
+  let fx = [newFx()];
+  let ph = { region: "", level: "", digit: "" };
+
+  const longBone = () => (/metacarpal/i.test(state.injury) ? "metacarpal" : /metatarsal/i.test(state.injury) ? "metatarsal" : "");
+  const isPhalanx = () => /phalan/i.test(state.injury);
+
+  // new diagnosis options
+  const hand = INJURY_GROUPS["Wrist and hand"].items;
+  const leg = INJURY_GROUPS["Leg, ankle and foot"].items;
+  const handTests = hand["Phalangeal fracture (hand)"];
+  delete hand["Phalangeal fracture (hand)"];
+  hand["Phalanx fracture"] = handTests;
+  leg["Pott's fracture"] = leg["Ankle fracture"];
+
+  const oldMotor = getMotorTests;
+  getMotorTests = injury => {
+    if (/pott/i.test(injury)) return oldMotor("ankle fracture");
+    if (/phalan/i.test(injury)) return ph.region === "Foot" ? [] : oldMotor("phalangeal");
+    return oldMotor(injury);
+  };
+  const oldSplint = getSplint;
+  getSplint = injury => {
+    if (/pott/i.test(injury)) return oldSplint("ankle fracture");
+    if (/phalan/i.test(injury)) return ph.region === "Foot" ? "Buddy strapping" : "Finger splint / buddy strapping";
+    return oldSplint(injury);
+  };
+
+  // extra boxes under the diagnosis
+  const box = document.createElement("div");
+  $("selectedInjuryBadge").after(box);
+
+  const pick = (parent, label, options, value, set) => {
+    const wrap = document.createElement("div");
+    wrap.style.marginTop = "8px";
+    const l = document.createElement("label");
+    l.textContent = label;
+    const s = document.createElement("select");
+    s.add(new Option("Select", ""));
+    options.forEach(([v, t]) => s.add(new Option(t, v)));
+    s.value = value;
+    s.onchange = () => { set(s.value); draw(); };
+    wrap.append(l, s);
+    parent.appendChild(wrap);
+  };
+  const same = a => a.map(x => [x, x]);
+
+  function draw() {
+    box.innerHTML = "";
+    const bone = longBone();
+    if (bone) {
+      fx.forEach((f, i) => {
+        const tag = fx.length > 1 ? ` (${i + 1})` : "";
+        pick(box, `${bone} number${tag}`, Object.entries(ORD), f.num, v => { f.num = v; f.type = ""; });
+        pick(box, `Fracture site${tag}`, same(["Base", "Midshaft", "Head"]), f.part, v => { f.part = v; f.type = ""; });
+        if (bone === "metacarpal" && f.num === "1" && f.part === "Base")
+          pick(box, `Fracture type${tag}`, same(["Bennett", "Rolando"]), f.type, v => { f.type = v; });
+      });
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = fx.length > 1 ? `Remove second ${bone}` : `+ Add second ${bone}`;
+      b.style.marginTop = "8px";
+      b.onclick = () => { if (fx.length > 1) fx.pop(); else fx.push(newFx()); draw(); };
+      box.appendChild(b);
+    }
+    if (isPhalanx()) {
+      pick(box, "Hand or foot", same(["Hand", "Foot"]), ph.region, v => {
+        ph = { region: v, level: ph.level, digit: "" };
+        hand["Phalanx fracture"] = v === "Foot" ? leg["Toe fracture/dislocation"] : handTests;
+        state.answers = {};
+        state.actions.splint = "";
+        renderExam();
+        renderEmergencyActions();
+      });
+      const noMiddle = ph.digit === "thumb" || ph.digit === "big toe";
+      if (noMiddle && ph.level === "Middle") ph.level = "";
+      pick(box, "Phalanx", same(noMiddle ? ["Proximal", "Distal"] : ["Proximal", "Middle", "Distal"]), ph.level, v => { ph.level = v; });
+      if (ph.region === "Hand")
+        pick(box, "Finger", same(["thumb", "index finger", "middle finger", "ring finger", "little finger"]), ph.digit, v => { ph.digit = v; });
+      if (ph.region === "Foot")
+        pick(box, "Toe", same(["big toe", "2nd toe", "3rd toe", "4th toe", "5th toe"]), ph.digit, v => { ph.digit = v; });
+    }
+  }
+
+  // reduction in emergency actions
+  const needsReduction = () => /dislocation|distal radius|forearm|monteggia|galeazzi|radius shaft|supracondylar|pulled elbow|greenstick|tibial shaft|ankle fracture|pott|lisfranc|metacarpal|metatarsal|phalan|toe fracture/i.test(state.injury);
+  const red = document.createElement("div");
+  $("actionB").before(red);
+  const drawReduction = () => {
+    red.innerHTML = "";
+    if (!needsReduction()) return;
+    const row = document.createElement("div");
+    row.className = "test-row";
+    const name = document.createElement("span");
+    name.textContent = "Reduction";
+    const seg = document.createElement("div");
+    seg.className = "seg";
+    ["Done", "Not done"].forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = o;
+      if (state.actions.reduction === o) b.classList.add("active");
+      b.onclick = () => { state.actions.reduction = state.actions.reduction === o ? "" : o; drawReduction(); };
+      seg.appendChild(b);
+    });
+    row.append(name, seg);
+    red.appendChild(row);
+  };
+  const oldActions = renderEmergencyActions;
+  renderEmergencyActions = () => { oldActions(); drawReduction(); };
+
+  const reset = () => {
+    fx = [newFx()];
+    ph = { region: "", level: "", digit: "" };
+    hand["Phalanx fracture"] = handTests;
+    state.actions.reduction = "";
+  };
+  const oldSelect = selectInjury;
+  selectInjury = (injury, group) => { reset(); oldSelect(injury, group); draw(); };
+  $("newPatientBtn").addEventListener("click", () => {
+    if (!state.injury) { reset(); draw(); drawReduction(); }
+  });
+
+  // diagnosis text
+  const custom = () => {
+    const bone = longBone();
+    if (!bone && !isPhalanx()) return "";
+    const side = $("pSide").value.toLowerCase();
+    const join = a => a.filter(Boolean).join(" ");
+    if (isPhalanx())
+      return join(["#", ph.level.toLowerCase(), "phalanx", ph.digit && "of", side, ph.digit]);
+    const list = fx.filter(f => f.num || f.part);
+    if (!list.length) return join(["#", side, bone]);
+    return list.map(f => {
+      if (bone === "metacarpal" && f.num === "5" && f.part === "Head") return join(["#", side, "boxer"]);
+      const extra = bone !== "metacarpal" || f.part !== "Base" ? "" :
+        f.num === "5" ? "(reversed Bennett)" : f.num === "1" && f.type ? `(${f.type})` : "";
+      return join(["#", side, f.part.toLowerCase(), f.part && "of", ORD[f.num], bone, extra]);
+    }).join(" + ");
+  };
+
+  const oldBuild = buildReportText;
+  buildReportText = () => {
+    let text = oldBuild();
+    const d = custom();
+    if (d) text = text.replace(/^Diagnosis: .*$/m, () => "Diagnosis: " + d);
+    if (needsReduction() && state.actions.reduction === "Done") {
+      text = /^Emergency actions:$/m.test(text)
+        ? text.replace(/^Emergency actions:$/m, "Emergency actions:\n- Reduction: Done")
+        : text.replace(/(\n(Imaging|Labs|Other findings|Plan):|$)/, "\nEmergency actions:\n- Reduction: Done$1");
+    }
+    return text;
+  };
+
+  const oldCreate = $("createReportBtn").onclick;
+  $("createReportBtn").onclick = () => {
+    oldCreate();
+    const d = custom();
+    if (!d) return;
+    const all = loadSavedReports();
+    const last = all.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    if (last) { last.diagnosis = d; saveReportsList(all); }
+  };
+})();
+</script>
