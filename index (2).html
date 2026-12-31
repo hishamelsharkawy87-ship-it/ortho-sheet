@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Ortho ER Sheet</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn: #92400e;
+      --warn-soft: #fef3c7;
+      --chip: #e2e8f0;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #2dd4bf;
+      --accent-soft: #134e4a;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+      --chip: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+    .brand-sub { font-size: 0.85rem; color: var(--muted); }
+    .container { max-width: 760px; margin: 12px auto; padding: 0 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input[type="text"], input[type="number"], input[type="date"], textarea, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="dark"] button.primary { color: #042f2e; }
+    button.danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--chip);
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="dark"] .chip.selected { color: #042f2e; }
+    .dropdown {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 6px;
+      background: var(--card);
+    }
+    .group-label {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+    }
+    .opt-item {
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .opt-item:hover, .opt-item.custom { background: var(--accent-soft); }
+    .test-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .test-name { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+    .info-btn {
+      width: 24px; height: 24px; padding: 0;
+      border-radius: 50%; font-size: 0.8rem; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .seg { display: inline-flex; gap: 5px; }
+    .warn-box {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      margin: 8px 0;
+      font-weight: 600;
+    }
+    .hidden { display: none !important; }
+    .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .saved-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--bg);
+    }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: flex; align-items: center; justify-content: center; z-index: 60; padding: 14px;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      max-width: 480px; width: 100%; padding: 16px;
+    }
+  </style>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Ortho ER" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M7.5 6.5a2.5 2.5 0 1 1 3.2-2.4l.3 1.4.3-1.4a2.5 2.5 0 1 1 3.2 2.4c0 .7-.3 1.3-.8 1.7l.8 6.8c.5.4.8 1 .8 1.7a2.5 2.5 0 1 1-3.2 2.4l-.3-1.4-.3 1.4a2.5 2.5 0 1 1-3.2-2.4c0-.7.3-1.3.8-1.7l-.8-6.8c-.5-.4-.8-1-.8-1.7Z" stroke="currentColor" stroke-width="1.7" />
+      </svg>
+      <div>
+        <h1 class="brand-title">Ortho ER Sheet</h1>
+        <div class="brand-sub">حمزه الشرقاوي</div>
+      </div>
+    </div>
+    <button id="themeBtn" type="button">Dark Mode</button>
+  </header>
+
+  <main class="container">
+    <div id="sheetView">
+      <!-- 1. INJURY SELECTION -->
+      <section class="card">
+        <h2>1. Injury Selection</h2>
+        <input id="injurySearch" type="text" placeholder="Search injury or group (e.g., Scaphoid, Cut wound, Spine)..." autocomplete="off" />
+        <div id="injuryDropdown" class="dropdown hidden"></div>
+        <div id="selectedInjuryBadge" class="muted" style="margin-top:8px;">Selected: None</div>
+      </section>
+
+      <!-- 2. PATIENT DATA -->
+      <section class="card">
+        <h2>2. Patient Data</h2>
+        <div class="grid">
+          <div><label for="pName">Name</label><input id="pName" type="text" /></div>
+          <div><label for="pAge">Age</label><input id="pAge" type="number" min="0" max="130" /></div>
+          <div>
+            <label for="pSex">Sex</label>
+            <select id="pSex">
+              <option value="">-- Select --</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div>
+            <label for="pSide">Side</label>
+            <select id="pSide">
+              <option value="">-- Select --</option>
+              <option value="Right">Right</option>
+              <option value="Left">Left</option>
+              <option value="Bilateral">Bilateral</option>
+            </select>
+          </div>
+          <div>
+            <label for="pMot">MOT</label>
+            <input id="pMot" type="text" list="motList" placeholder="Search, choose or type..." />
+            <datalist id="motList"></datalist>
+          </div>
+          <div><label for="pDot">DOT</label><input id="pDot" type="date" /></div>
+          <div>
+            <label for="pInsurance">دفتر التأمين</label>
+            <select id="pInsurance">
+              <option value="">-- Select --</option>
+              <option value="ساري">ساري</option>
+              <option value="غير ساري">غير ساري</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid" style="margin-top:10px;">
+          <div><label for="pPmhx">PMHx</label><textarea id="pPmhx" placeholder="e.g., HTN, DM, no CAD"></textarea></div>
+          <div><label for="pPshx">PSHx</label><textarea id="pPshx"></textarea></div>
+        </div>
+        <div id="conditionalVitals" class="grid" style="margin-top:10px;">
+          <div id="bpWrap" class="hidden"><label for="pBp">Blood pressure (mmHg)</label><input id="pBp" type="text" placeholder="e.g., 140/90" /></div>
+          <div id="bsWrap" class="hidden"><label for="pBs">Blood sugar (mg/dL)</label><input id="pBs" type="text" placeholder="e.g., 210" /></div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Current medications</label>
+          <div id="medsChips" class="chips"></div>
+          <div id="anticoagBox" class="grid hidden" style="margin-top:8px;">
+            <div><label for="anticoagName">Anticoagulant name</label><input id="anticoagName" type="text" placeholder="e.g., Apixaban, Warfarin" /></div>
+            <div><label for="anticoagDate">Last dose date</label><input id="anticoagDate" type="date" /></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CUT WOUND ONLY -->
+      <section id="cutWoundSection" class="card hidden">
+        <h2>3. Cut Wound Details</h2>
+        <div class="grid" style="margin-bottom:8px;">
+          <div>
+            <label for="woundSide">Side</label>
+            <select id="woundSide">
+              <option value="">-- Select --</option>
+              <option value="Right">Right</option>
+              <option value="Left">Left</option>
+              <option value="Bilateral">Bilateral</option>
+            </select>
+          </div>
+        </div>
+        <label>Location (multi-select)</label>
+        <div id="woundLocChips" class="chips" style="margin-bottom:8px;"></div>
+        <label for="woundDetails">Wound details (zone, size, level)</label>
+        <textarea id="woundDetails"></textarea>
+      </section>
+
+      <!-- 4. EXAMINATION -->
+      <section class="card">
+        <h2>4. Examination</h2>
+        <div id="nvSection"></div>
+        <div id="injuryTestsSection" style="margin-top:8px;"></div>
+        <div class="test-row">
+          <div class="test-name">
+            <span>Open wound</span>
+            <button type="button" class="info-btn" data-info="Open wound">i</button>
+          </div>
+          <div id="openWoundSeg" class="seg"></div>
+        </div>
+        <div id="customTestsSection"></div>
+        <div class="actions-bar">
+          <input id="customTestName" type="text" placeholder="Custom test name..." style="max-width:240px;" />
+          <button id="addCustomTestBtn" type="button">Add test</button>
+        </div>
+      </section>
+
+      <!-- 5. EMERGENCY ACTIONS -->
+      <section class="card">
+        <h2>5. Emergency Actions</h2>
+        <div id="actionA" class="hidden"></div>
+        <div id="actionB"></div>
+        <div id="actionC" class="hidden"></div>
+        <div id="actionD" class="hidden"></div>
+        <div id="actionE" class="hidden"></div>
+        <div class="grid" style="margin-top:10px;">
+          <div><label for="imagingTxt">Imaging</label><textarea id="imagingTxt"></textarea></div>
+          <div><label for="labsTxt">Labs</label><textarea id="labsTxt"></textarea></div>
+          <div><label for="otherFindingsTxt">Other findings</label><textarea id="otherFindingsTxt"></textarea></div>
+          <div><label for="planTxt">Plan</label><textarea id="planTxt"></textarea></div>
+        </div>
+      </section>
+
+      <!-- 10. REPORT -->
+      <section class="card">
+        <h2>10. Report</h2>
+        <div class="actions-bar">
+          <button id="createReportBtn" class="primary" type="button">Create report</button>
+          <button id="copyReportBtn" type="button">Copy</button>
+          <button id="newPatientBtn" class="danger" type="button">New patient (clear form)</button>
+        </div>
+        <textarea id="reportOutput" style="margin-top:10px; min-height:220px;" placeholder="Generated report will appear here..."></textarea>
+      </section>
+
+      <!-- 11. SAVED REPORTS ENTRY -->
+      <section class="card">
+        <button id="lastReportsBtn" type="button" style="width:100%;">📋 Last reports</button>
+        <div class="muted" style="margin-top:8px; text-align:center;">
+          Saved on this phone only; keep it locked.
+        </div>
+      </section>
+    </div>
+
+    <!-- SAVED REPORTS VIEW -->
+    <section id="savedView" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0; border:none; padding:0;">📋 Last reports</h2>
+        <button id="backToSheetBtn" type="button">Back to sheet</button>
+      </div>
+      <div id="savedList"></div>
+      <div id="savedDetail" class="hidden" style="margin-top:12px;">
+        <textarea id="savedDetailText" style="min-height:200px;"></textarea>
+        <div class="actions-bar">
+          <button id="copySavedBtn" type="button">Copy</button>
+          <button id="deleteSavedBtn" class="danger" type="button">Delete</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="infoModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="infoTitle" style="margin:0 0 8px;"></h3>
+      <p id="infoBody" style="margin:0 0 14px;"></p>
+      <button id="closeInfoBtn" class="primary" type="button">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const MOT_OPTIONS = [
+      "Falling down", "Fall from height", "Fall on outstretched hand", "RTA - car occupant",
+      "RTA - motorcycle", "RTA - pedestrian", "RTA - tuk-tuk", "Direct trauma", "Twisting injury",
+      "Sports injury", "Heavy object fall / crush", "Door crush", "Glass cut", "Knife cut",
+      "Grinder / saw injury", "Machine injury", "Assault", "Gunshot", "Animal bite", "Human bite"
+    ];
+
+    const INJURY_GROUPS = {
+      "Shoulder and arm": {
+        items: {
+          "Clavicle fracture": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "Scapula fracture": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "AC joint injury": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "SC joint dislocation": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "Proximal humerus fracture": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "Humeral shaft fracture": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "Anterior shoulder dislocation": ["Squared-off shoulder", "Regimental badge numbness", "Previous dislocation"],
+          "Posterior shoulder dislocation": ["Squared-off shoulder", "Regimental badge numbness", "Previous dislocation"],
+          "Inferior shoulder dislocation": ["Squared-off shoulder", "Regimental badge numbness", "Previous dislocation"]
+        }
+      },
+      "Elbow and forearm": {
+        items: Object.fromEntries([
+          "Distal humerus fracture", "Olecranon fracture", "Radial head/neck fracture", "Coronoid fracture",
+          "Elbow dislocation", "Both bone forearm fracture", "Monteggia fracture", "Galeazzi fracture",
+          "Isolated ulna fracture", "Isolated radius shaft fracture"
+        ].map(k => [k, ["Elbow swelling", "Deformity", "Tense forearm", "Ulnar nerve symptoms"]]))
+      },
+      "Wrist and hand": {
+        items: {
+          "Distal radius fracture": ["Deformity", "Snuffbox tenderness", "DRUJ tenderness", "Median nerve symptoms"],
+          "Scaphoid fracture": ["Deformity", "Snuffbox tenderness", "DRUJ tenderness", "Median nerve symptoms"],
+          "Other carpal fracture": ["Deformity", "Snuffbox tenderness", "DRUJ tenderness", "Median nerve symptoms"],
+          "Perilunate/lunate dislocation": ["Deformity", "Snuffbox tenderness", "DRUJ tenderness", "Median nerve symptoms"],
+          "Metacarpal fracture": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Phalangeal fracture (hand)": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Finger dislocation": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Mallet finger": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Flexor tendon injury": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Extensor tendon injury": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Fingertip injury/amputation": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"]
+        }
+      },
+      "Hand surgery": {
+        items: {
+          "Cut wound": ["FDP deficit", "FDS deficit", "Extensor deficit", "Digital nerve sensory loss", "Poor capillary refill", "Exposed bone/tendon"],
+          "Crushed hand": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Degloving injury": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Ring avulsion": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Finger amputation": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Hand amputation": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Open hand fracture": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "High-pressure injection injury": ["Pain on passive stretch", "Swelling", "Fever"],
+          "Animal/human bite": ["Pain on passive stretch", "Swelling", "Fever"],
+          "Compartment syndrome of hand": ["Pain on passive stretch", "Swelling", "Fever"],
+          "Burn of hand": ["Pain on passive stretch", "Swelling", "Fever"]
+        }
+      },
+      "Pelvis and hip": {
+        items: {
+          "Pelvic ring injury": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Acetabulum fracture": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Pubic rami fracture": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Sacrum fracture": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Coccyx fracture": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Fracture neck of femur": ["Shortening", "External rotation", "Unable to SLR", "Unable to weight bear", "Pressure sores"],
+          "Intertrochanteric fracture": ["Shortening", "External rotation", "Unable to SLR", "Unable to weight bear", "Pressure sores"],
+          "Subtrochanteric fracture": ["Shortening", "External rotation", "Unable to SLR", "Unable to weight bear", "Pressure sores"],
+          "Periprosthetic hip fracture": ["Shortening", "External rotation", "Unable to SLR", "Unable to weight bear", "Pressure sores"],
+          "Posterior hip dislocation": ["Shortening", "Abnormal limb rotation", "Knee tenderness"],
+          "Anterior hip dislocation": ["Shortening", "Abnormal limb rotation", "Knee tenderness"],
+          "Prosthetic hip dislocation": ["Shortening", "Abnormal limb rotation", "Knee tenderness"]
+        }
+      },
+      "Thigh and knee": {
+        items: {
+          "Femoral shaft": ["Thigh deformity/swelling", "Knee effusion", "Hip tenderness", "Tense compartments"],
+          "Distal femur": ["Thigh deformity/swelling", "Knee effusion", "Hip tenderness", "Tense compartments"],
+          "Periprosthetic knee fracture": ["Thigh deformity/swelling", "Knee effusion", "Hip tenderness", "Tense compartments"],
+          "Patella fracture": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Patellar dislocation": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Knee dislocation": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "ACL injury": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "PCL injury": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Collateral ligament injury": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Meniscal injury": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Quadriceps tendon rupture": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Patellar tendon rupture": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"]
+        }
+      },
+      "Leg, ankle and foot": {
+        items: {
+          "Tibial plateau": ["Deformity", "Tense compartments", "Pain on passive toe stretch", "Skin at risk"],
+          "Tibial shaft": ["Deformity", "Tense compartments", "Pain on passive toe stretch", "Skin at risk"],
+          "Fibula": ["Deformity", "Tense compartments", "Pain on passive toe stretch", "Skin at risk"],
+          "Pilon fracture": ["Deformity", "Tense compartments", "Pain on passive toe stretch", "Skin at risk"],
+          "Ankle fracture": ["Medial malleolus tenderness", "Lateral malleolus tenderness", "Proximal fibula tenderness", "Squeeze test", "Skin tenting"],
+          "Ankle fracture-dislocation": ["Medial malleolus tenderness", "Lateral malleolus tenderness", "Proximal fibula tenderness", "Squeeze test", "Skin tenting"],
+          "Ankle sprain": ["Medial malleolus tenderness", "Lateral malleolus tenderness", "Proximal fibula tenderness", "Squeeze test", "Skin tenting"],
+          "Achilles tendon rupture": ["Thompson test (positive = rupture)", "Palpable gap", "Unable to single heel raise"],
+          "Calcaneus fracture": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Talus fracture": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Lisfranc injury": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Navicular/cuboid/cuneiform fracture": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Metatarsal fracture": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Toe fracture/dislocation": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"]
+        }
+      },
+      "Spine": {
+        items: Object.fromEntries([
+          "Cervical spine injury", "Thoracic spine fracture", "Lumbar spine fracture", "Spinal cord injury", "Cauda equina syndrome"
+        ].map(k => [k, ["Midline tenderness", "Step deformity", "Saddle anesthesia", "Urinary retention/incontinence", "Reduced anal tone"]]))
+      },
+      "Children": {
+        items: {
+          "Supracondylar humerus fracture": ["Pucker sign", "Pink pulseless hand", "Tense forearm"],
+          "Lateral condyle fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Medial epicondyle fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Pulled elbow": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Physeal injury": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Greenstick/buckle fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Pediatric femur fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Toddler fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "SCFE": ["Unable to weight bear", "Fever", "Painful limited hip rotation"],
+          "Septic hip (child)": ["Unable to weight bear", "Fever", "Painful limited hip rotation"]
+        }
+      },
+      "Infection and other emergencies": {
+        items: {
+          "Septic arthritis": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Acute osteomyelitis": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Periprosthetic joint infection": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Surgical site infection": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Necrotizing fasciitis": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Flexor tenosynovitis": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Hand infection/abscess": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Diabetic foot infection": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Compartment syndrome": ["Tense compartments", "Pain on passive stretch", "Pain out of proportion"],
+          "Crush injury": ["Tense compartments", "Pain on passive stretch", "Pain out of proportion"],
+          "Open fracture": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Traumatic amputation": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Penetrating/gunshot limb injury": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Vascular injury": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Peripheral nerve injury": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Polytrauma": ["Active bleeding", "Exposed bone/tendon", "Contamination"]
+        }
+      }
+    };
+
+    const WOUND_LOCATIONS = [
+      "Thumb", "Index", "Middle", "Ring", "Little", "Palm", "Hand dorsum",
+      "Wrist volar", "Wrist dorsal", "Forearm volar", "Forearm dorsal", "Elbow"
+    ];
+
+    const INFO_GUIDE = {
+      "Distal pulses": "Palpate radial/ulnar or dorsalis pedis/posterior tibial, compare sides, capillary refill under 2 s, Doppler if not felt.",
+      "Sensation": "Eyes closed, light touch in each nerve territory distal to the injury, compare.",
+      "Motor": "Thumb up, OK sign, spread fingers; dorsiflex ankle and big toe, plantarflex.",
+      "Wrist extension": "Forearm pronated, lift the wrist. Positive = wrist drop or weakness.",
+      "OK sign": "Circle with thumb and index tips. Positive = flat pinch.",
+      "Thumb abduction": "Palm up, lift thumb to ceiling against resistance.",
+      "Finger abduction": "Spread fingers against resistance, or cross index and middle.",
+      "Thumb/finger extension": "Thumbs up, extend fingers at MCP joints.",
+      "Shoulder abduction": "Feel deltoid contract without moving the shoulder.",
+      "Elbow flexion": "Feel biceps contract.",
+      "Dorsiflexion": "Pull foot and big toe up. Eversion: turn sole outwards. Plantarflexion: push foot down.",
+      "Open wound": "Expose whole limb; wound near a fracture is open until proven otherwise.",
+      "Swelling/bruising": "Compare sides.",
+      "Elbow swelling": "Compare sides.",
+      "Foot swelling": "Compare sides.",
+      "Deformity": "Angulation, rotation, shortening, step.",
+      "Skin tenting": "Bone pushing skin, blanching, blisters, dusky skin.",
+      "Skin at risk": "Bone pushing skin, blanching, blisters, dusky skin.",
+      "Squared-off shoulder": "Loss of round deltoid contour.",
+      "Regimental badge numbness": "Light touch over lateral upper arm.",
+      "Previous dislocation": "Ask episodes and how reduced.",
+      "Tense forearm": "Palpate and compare; soft feel does not exclude compartment syndrome.",
+      "Tense compartments": "Palpate and compare; soft feel does not exclude compartment syndrome.",
+      "Ulnar nerve symptoms": "Little finger sensation, finger abduction.",
+      "Median nerve symptoms": "Index tip sensation, thumb abduction.",
+      "Snuffbox tenderness": "Ulnar-deviate wrist, press snuffbox.",
+      "DRUJ tenderness": "Press distal radioulnar joint.",
+      "Rotational deformity": "Flexed fingers point to scaphoid without overlap.",
+      "Loss of finger flexion": "Make a fist.",
+      "Loss of finger extension": "Straighten each finger.",
+      "Nail bed injury": "Haematoma, avulsion, laceration.",
+      "FDP deficit": "Hold middle phalanx, bend fingertip. Positive = cannot.",
+      "FDS deficit": "Hold other fingers extended, bend tested finger at PIP. Unreliable in index.",
+      "Extensor deficit": "Extend against resistance; lag, weakness or pain.",
+      "Digital nerve sensory loss": "Before local anaesthetic, test both sides of fingertip.",
+      "Poor capillary refill": "Positive if over 2 s.",
+      "Exposed bone/tendon": "Inspect, no blind probing.",
+      "Pelvic tenderness": "Gentle palpation, do not spring.",
+      "Hemodynamic instability": "HR, BP, refill, consciousness.",
+      "Blood at urethral meatus": "Inspect before catheter.",
+      "Perineal bruising": "Inspect with chaperone.",
+      "Shortening": "Compare heels/malleoli with pelvis level.",
+      "External rotation": "Foot rolls outwards; marked = almost flat on outer border.",
+      "Abnormal limb rotation": "Posterior hip flexed, adducted, internally rotated; anterior abducted, externally rotated.",
+      "Unable to SLR": "Lift straight leg, do not force.",
+      "Unable to weight bear": "Ask history, do not stand a suspected fracture.",
+      "Pressure sores": "Log roll, sacrum and heels.",
+      "Knee tenderness": "Patella, joint lines, condyles.",
+      "Hip tenderness": "Groin, greater trochanter.",
+      "Thigh deformity/swelling": "Compare girth.",
+      "Knee effusion": "Patellar tap or sweep.",
+      "Effusion": "Patellar tap or sweep.",
+      "Lachman": "Knee 20-30 deg, pull tibia forward; more travel or soft end point.",
+      "Posterior drawer": "Knee 90 deg, push tibia back.",
+      "Valgus stress": "At 0 and 30 deg; opening or pain.",
+      "Varus stress": "At 0 and 30 deg; opening or pain.",
+      "McMurray": "Flex, rotate, extend with stress; painful click.",
+      "Pain on passive toe stretch": "Severe pain suggests compartment syndrome.",
+      "Pain on passive stretch": "Severe pain suggests compartment syndrome.",
+      "Pain out of proportion": "Not eased by analgesia.",
+      "Medial malleolus tenderness": "Posterior edge and tip.",
+      "Lateral malleolus tenderness": "Posterior edge and tip.",
+      "Proximal fibula tenderness": "Head and neck.",
+      "Squeeze test": "Mid calf; pain at syndesmosis; skip if obvious fracture.",
+      "Thompson test (positive = rupture)": "Prone, squeeze calf; positive = no plantarflexion.",
+      "Palpable gap": "2-6 cm above insertion.",
+      "Unable to single heel raise": "Only if safe.",
+      "Plantar bruising": "Suggests Lisfranc.",
+      "Midfoot tenderness": "Palpate tarsometatarsal joints.",
+      "Midline tenderness": "Immobilised, log roll, palpate spinous processes.",
+      "Step deformity": "Immobilised, log roll, palpate spinous processes.",
+      "Saddle anesthesia": "Light touch and pinprick perineum.",
+      "Urinary retention/incontinence": "Ask, bladder scan.",
+      "Reduced anal tone": "PR with consent and chaperone.",
+      "Pucker sign": "Dimpling in front of elbow.",
+      "Pink pulseless hand": "Urgent escalation.",
+      "Unable to use limb": "Watch child reach or stand.",
+      "Suspected non-accidental injury": "History does not fit, delay, unusual bruises; follow protocol.",
+      "Painful limited hip rotation": "Gentle roll, do not force.",
+      "Fever": "Measure and ask.",
+      "Hot swollen joint/limb": "Compare warmth.",
+      "Painful range of motion": "Gentle passive movement.",
+      "Discharge": "Colour, amount, smell; sample before antibiotics if stable.",
+      "Active bleeding": "Direct pressure; tourniquet if life-threatening.",
+      "Contamination": "Soil, water, bite, farm."
+    };
+
+    const STORAGE_KEY = "ortho_er_reports_v1";
+    let state = {
+      injury: "",
+      group: "",
+      meds: [],
+      woundLocs: [],
+      answers: {},
+      customTests: [],
+      actions: {
+        irrigation: "", staySutures: "", tripleAbx: "", tetanus: "",
+        splint: "", genSurg: "", medConsult: "", uroConsult: ""
+      },
+      newPatientConfirm: 0,
+      activeSavedId: null,
+      deleteConfirmId: null
+    };
+
+    function getMotorTests(injury) {
+      const l = injury.toLowerCase();
+      if (l.includes("humeral shaft")) return [
+        { label: "Wrist extension", nerve: "radial" },
+        { label: "Thumb/finger extension", nerve: "radial" }
+      ];
+      if (l.includes("proximal humerus") || l.includes("shoulder dislocation")) return [
+        { label: "Shoulder abduction", nerve: "axillary" },
+        { label: "Elbow flexion", nerve: "musculocutaneous" }
+      ];
+      if (l.includes("clavicle") || l.includes("scapula")) return [
+        { label: "Shoulder abduction", nerve: "brachial plexus" },
+        { label: "Elbow flexion", nerve: "brachial plexus" },
+        { label: "Wrist extension", nerve: "radial" },
+        { label: "Finger abduction", nerve: "ulnar" }
+      ];
+      if (["supracondylar", "distal humerus", "olecranon", "elbow dislocation", "pulled elbow", "condyle", "epicondyle"].some(k => l.includes(k))) return [
+        { label: "Wrist extension", nerve: "radial" },
+        { label: "OK sign", nerve: "AIN" },
+        { label: "Thumb abduction", nerve: "median" },
+        { label: "Finger abduction", nerve: "ulnar" }
+      ];
+      if (["radial head", "coronoid", "forearm", "monteggia", "galeazzi", "ulna", "radius shaft"].some(k => l.includes(k))) return [
+        { label: "Thumb/finger extension", nerve: "PIN" },
+        { label: "OK sign", nerve: "AIN" },
+        { label: "Finger abduction", nerve: "ulnar" }
+      ];
+      if (["cut wound", "metacarpal", "phalangeal", "crush", "degloving", "hand amputation", "open hand", "hand compartment", "hand burn", "hand infection"].some(k => l.includes(k))) return [
+        { label: "Wrist extension", nerve: "radial" },
+        { label: "OK sign", nerve: "AIN" },
+        { label: "Thumb abduction", nerve: "median" },
+        { label: "Finger abduction", nerve: "ulnar" },
+        { label: "Thumb/finger extension", nerve: "PIN" }
+      ];
+      if (["distal radius", "carpal", "scaphoid", "lunate"].some(k => l.includes(k))) return [
+        { label: "Thumb abduction", nerve: "median" },
+        { label: "Finger abduction", nerve: "ulnar" }
+      ];
+      if (["nof", "neck of femur", "intertrochanteric", "periprosthetic hip", "hip dislocation", "septic hip", "acetabulum", "pelvic ring", "sacrum"].some(k => l.includes(k))) return [
+        { label: "Dorsiflexion", nerve: "sciatic (peroneal)" },
+        { label: "Plantarflexion", nerve: "sciatic (tibial)" }
+      ];
+      if (["femoral shaft", "distal femur", "knee dislocation", "periprosthetic knee", "collateral", "tibial", "pilon", "ankle", "fibula", "toddler"].some(k => l.includes(k))) return [
+        { label: "Dorsiflexion", nerve: "deep peroneal" },
+        { label: "Eversion", nerve: "superficial peroneal" },
+        { label: "Plantarflexion", nerve: "tibial" }
+      ];
+      return [];
+    }
+
+    function getSplint(injury) {
+      const l = injury.toLowerCase();
+      if (l.includes("pelvic ring")) return "Pelvic binder";
+      if (l.includes("cervical") || l.includes("spinal cord")) return "Rigid cervical collar + spinal precautions";
+      if (l.includes("thoracic") || l.includes("lumbar")) return "Spinal precautions (log roll)";
+      if (l.includes("neck of femur") || l.includes("intertrochanteric") || l.includes("periprosthetic hip")) return "Pillow support, no routine traction";
+      if (l.includes("subtrochanteric") || l.includes("femoral shaft") || l.includes("pediatric femur")) return "Thomas splint / skin traction";
+      if (l.includes("acetabulum") || l.includes("hip dislocation")) return "Skin traction (after reduction if dislocated)";
+      if (l.includes("patella") || l.includes("quadriceps") || l.includes("patellar tendon")) return "Cylinder slab / knee immobilizer";
+      if (l.includes("distal femur") || l.includes("periprosthetic knee") || l.includes("knee dislocation") || l.includes("tibial") || l.includes("fibula") || l.includes("toddler")) return "Above-knee back slab";
+      if (l.includes("ankle sprain")) return "Below-knee back slab / ankle brace";
+      if (["ankle fracture", "pilon", "talus", "calcaneus", "lisfranc", "navicular", "metatarsal", "achilles"].some(k => l.includes(k))) return "Below-knee back slab (Achilles in equinus)";
+      if (l.includes("toe")) return "Buddy strapping";
+      if (["clavicle", "scapula", "ac joint", "sc joint", "shoulder dislocation", "proximal humerus"].some(k => l.includes(k))) return "Arm sling / collar and cuff";
+      if (l.includes("humeral shaft")) return "U-slab";
+      if (["supracondylar", "distal humerus", "olecranon", "radial head", "coronoid", "elbow dislocation", "lateral condyle", "medial epicondyle", "forearm", "monteggia", "galeazzi", "ulna", "radius shaft"].some(k => l.includes(k))) return "Above-elbow back slab";
+      if (l.includes("scaphoid")) return "Thumb spica slab";
+      if (["distal radius", "greenstick", "carpal", "perilunate"].some(k => l.includes(k))) return "Below-elbow slab";
+      if (l.includes("metacarpal")) return "Gutter / thumb spica slab (safe position)";
+      if (l.includes("mallet")) return "Mallet splint (DIP extension)";
+      if (l.includes("phalangeal") || l.includes("finger dislocation")) return "Finger splint / buddy strapping";
+      if (l.includes("flexor tendon")) return "Dorsal blocking slab";
+      if (l.includes("extensor tendon")) return "Volar slab in extension";
+      if (["cut wound", "crush", "degloving", "amputation", "compartment syndrome of hand", "burn of hand", "hand infection"].some(k => l.includes(k))) return "Volar slab (position of safety)";
+      return "Splint / slab";
+    }
+
+    function renderSeg(key, options, container) {
+      container.innerHTML = "";
+      options.forEach(opt => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = opt;
+        if (state.answers[key] === opt) b.classList.add("active");
+        b.onclick = () => {
+          state.answers[key] = state.answers[key] === opt ? "" : opt;
+          renderExam();
+          renderEmergencyActions();
+        };
+        container.appendChild(b);
+      });
+    }
+
+    function showInfo(title) {
+      document.getElementById("infoTitle").textContent = title;
+      document.getElementById("infoBody").textContent = INFO_GUIDE[title] || "Inspect and compare sides clinically.";
+      document.getElementById("infoModal").classList.remove("hidden");
+    }
+
+    function renderExam() {
+      const nv = document.getElementById("nvSection");
+      const motors = getMotorTests(state.injury);
+      nv.innerHTML = "";
+
+      const addRow = (key, label, opts, infoKey, extraTag = "") => {
+        const row = document.createElement("div");
+        row.className = "test-row";
+        const left = document.createElement("div");
+        left.className = "test-name";
+        left.innerHTML = `<span>${label}${extraTag}</span>`;
+        const ib = document.createElement("button");
+        ib.type = "button";
+        ib.className = "info-btn";
+        ib.textContent = "i";
+        ib.onclick = () => showInfo(infoKey);
+        left.appendChild(ib);
+
+        const seg = document.createElement("div");
+        seg.className = "seg";
+        opts.forEach(o => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = o;
+          if (state.answers[key] === o) btn.classList.add("active");
+          btn.onclick = () => {
+            state.answers[key] = state.answers[key] === o ? "" : o;
+            renderExam();
+          };
+          seg.appendChild(btn);
+        });
+        row.append(left, seg);
+        return row;
+      };
+
+      nv.appendChild(addRow("nv_pulses", "Distal pulses", ["Intact", "Diminished or Absent"], "Distal pulses"));
+      nv.appendChild(addRow("nv_sensation", "Sensation", ["Intact", "Impaired"], "Sensation"));
+      if (motors.length) {
+        motors.forEach(m => {
+          nv.appendChild(addRow("motor_" + m.label, m.label, ["Negative", "Positive"], m.label, ` (${m.nerve})`));
+        });
+      } else {
+        nv.appendChild(addRow("nv_motor", "Motor", ["Intact", "Impaired"], "Motor"));
+      }
+
+      const injSec = document.getElementById("injuryTestsSection");
+      injSec.innerHTML = "";
+      const tests = (INJURY_GROUPS[state.group]?.items?.[state.injury]) || [];
+      tests.forEach(t => {
+        injSec.appendChild(addRow("test_" + t, t, ["Negative", "Positive"], t));
+      });
+
+      const isCut = state.injury.toLowerCase() === "cut wound";
+      const openRow = document.getElementById("openWoundSeg").parentElement;
+      openRow.classList.toggle("hidden", isCut);
+      renderSeg("open_wound", ["No", "Yes"], document.getElementById("openWoundSeg"));
+
+      const custSec = document.getElementById("customTestsSection");
+      custSec.innerHTML = "";
+      state.customTests.forEach(t => {
+        custSec.appendChild(addRow("custom_" + t, t, ["Negative", "Positive"], t));
+      });
+    }
+
+    function renderEmergencyActions() {
+      const l = state.injury.toLowerCase();
+      const openYes = state.answers["open_wound"] === "Yes";
+      const showA = ["cut wound", "open fracture", "amputation", "degloving", "bite", "penetrating", "avulsion", "crush", "nail bed", "fingertip", "injection"].some(k => l.includes(k)) || openYes;
+
+      const makeActionGroup = (id, title, items) => {
+        const el = document.getElementById(id);
+        el.innerHTML = `<div class="muted" style="font-weight:700;margin-top:6px;">${title}</div>`;
+        items.forEach(([key, label, opts]) => {
+          const row = document.createElement("div");
+          row.className = "test-row";
+          const span = document.createElement("span");
+          span.textContent = label;
+          const seg = document.createElement("div");
+          seg.className = "seg";
+          opts.forEach(o => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = o;
+            if (state.actions[key] === o) b.classList.add("active");
+            b.onclick = () => {
+              state.actions[key] = state.actions[key] === o ? "" : o;
+              renderEmergencyActions();
+            };
+            seg.appendChild(b);
+          });
+          row.append(span, seg);
+          el.appendChild(row);
+        });
+      };
+
+      const aEl = document.getElementById("actionA");
+      aEl.classList.toggle("hidden", !showA);
+      if (showA) {
+        makeActionGroup("actionA", "A) Wound / Contamination Care", [
+          ["irrigation", "Irrigation / washing", ["Done", "Not done"]],
+          ["staySutures", "Stay sutures", ["Taken", "Not taken"]],
+          ["tripleAbx", "Triple antibiotics", ["Prescribed", "Not prescribed"]],
+          ["tetanus", "Tetanus prophylaxis", ["Given", "Not given"]]
+        ]);
+      }
+
+      makeActionGroup("actionB", `B) Splint (${getSplint(state.injury)})`, [
+        ["splint", "Splint", ["Done", "Not done"]]
+      ]);
+
+      const mot = document.getElementById("pMot").value.toLowerCase();
+      const showC = ["rta", "road traffic", "car", "motor"].some(k => mot.includes(k));
+      const cEl = document.getElementById("actionC");
+      cEl.classList.toggle("hidden", !showC);
+      if (showC) makeActionGroup("actionC", "C) Trauma Consult", [["genSurg", "General surgery consult", ["Done", "Not done"]]]);
+
+      const pmhx = document.getElementById("pPmhx").value.trim();
+      const dEl = document.getElementById("actionD");
+      dEl.classList.toggle("hidden", !pmhx);
+      if (pmhx) makeActionGroup("actionD", "D) Medical Consult", [["medConsult", "Internal medicine consult for drugs", ["Done", "Not done"]]]);
+
+      const showE = ["pelvic ring", "acetabulum", "pubic rami", "sacrum"].some(k => l.includes(k));
+      const eEl = document.getElementById("actionE");
+      eEl.classList.toggle("hidden", !showE);
+      if (showE) {
+        makeActionGroup("actionE", "E) Urology", [["uroConsult", "Urology consult for catheter", ["Done", "Not done"]]]);
+        const warn = document.createElement("div");
+        warn.className = "warn-box";
+        warn.textContent = "Warning: blood at meatus or suspected urethral injury = no catheter before urology review.";
+        eEl.appendChild(warn);
+      }
+    }
+
+    function checkConditionalPmhx() {
+      const raw = document.getElementById("pPmhx").value;
+      const cleaned = raw.replace(/\b(no|denies|negative for)\s+(dm|diabetes|htn|hypertension)\b/gi, "");
+      const hasHtn = /\b(htn|hypertension)\b/i.test(cleaned);
+      const hasDm = /\b(dm|diabetes)\b/i.test(cleaned);
+      document.getElementById("bpWrap").classList.toggle("hidden", !hasHtn);
+      document.getElementById("bsWrap").classList.toggle("hidden", !hasDm);
+      renderEmergencyActions();
+    }
+
+    function formatDot(val) {
+      if (!val) return "Not recorded";
+      const [y, m, d] = val.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function buildReportText() {
+      const name = document.getElementById("pName").value.trim() || "Not recorded";
+      const age = document.getElementById("pAge").value.trim() || "Not recorded";
+      const sex = document.getElementById("pSex").value;
+      const side = document.getElementById("pSide").value;
+      const mot = document.getElementById("pMot").value.trim() || "Not recorded";
+      const dot = formatDot(document.getElementById("pDot").value);
+      const ins = document.getElementById("pInsurance").value || "Not recorded";
+      const pmhx = document.getElementById("pPmhx").value.trim() || "Not recorded";
+      const pshx = document.getElementById("pPshx").value.trim() || "Not recorded";
+      const bp = document.getElementById("pBp").value.trim();
+      const bs = document.getElementById("pBs").value.trim();
+
+      const isCut = state.injury.toLowerCase() === "cut wound";
+      const woundSites = isCut ? [document.getElementById("woundSide").value, ...state.woundLocs].filter(Boolean).join(", ") : "";
+      const diagParts = [side, state.injury || "Not recorded", isCut && woundSites ? `(${woundSites})` : ""].filter(Boolean);
+      const woundDetails = isCut ? document.getElementById("woundDetails").value.trim() : "";
+
+      const medLines = [];
+      if (!state.meds.includes("None")) {
+        if (state.meds.includes("Anticoagulant")) {
+          const dn = document.getElementById("anticoagName").value.trim() || "anticoagulant";
+          const dd = formatDot(document.getElementById("anticoagDate").value);
+          medLines.push(`On ${dn}, last dose: ${dd}`);
+        }
+        if (state.meds.includes("Insulin")) medLines.push("On insulin");
+        if (state.meds.includes("Corticosteroids")) medLines.push("On corticosteroids");
+      }
+
+      const nvParts = [];
+      if (state.answers["nv_pulses"]) nvParts.push(`Pulses: ${state.answers["nv_pulses"]}`);
+      if (state.answers["nv_sensation"]) nvParts.push(`Sensation: ${state.answers["nv_sensation"]}`);
+      if (state.answers["nv_motor"]) nvParts.push(`Motor: ${state.answers["nv_motor"]}`);
+      const nvText = nvParts.length ? nvParts.join(", ") : "Not examined";
+
+      const palsies = [];
+      getMotorTests(state.injury).forEach(m => {
+        if (state.answers["motor_" + m.label] === "Positive") {
+          palsies.push(`🚨 ${m.nerve} palsy (suspected)`);
+        }
+      });
+
+      const posFindings = [];
+      Object.entries(state.answers).forEach(([k, v]) => {
+        if (v === "Positive" && (k.startsWith("test_") || k.startsWith("custom_"))) {
+          posFindings.push(k.replace(/^(test_|custom_)/, ""));
+        }
+      });
+      if (state.answers["open_wound"] === "Yes") posFindings.push("Open wound: Yes");
+
+      const actParts = [];
+      const mapAct = [
+        ["irrigation", "Irrigation"], ["staySutures", "Stay sutures"], ["tripleAbx", "Triple antibiotics"],
+        ["tetanus", "Tetanus"], ["splint", "Splint"], ["genSurg", "Gen surg consult"],
+        ["medConsult", "Med consult"], ["uroConsult", "Urology consult"]
+      ];
+      mapAct.forEach(([k, label]) => { if (state.actions[k]) actParts.push(`${label}: ${state.actions[k]}`); });
+      const actText = actParts.length ? actParts.join(" | ") : "Not recorded";
+
+      const lines = [
+        `Name: ${name}`,
+        `Age: ${age}`
+      ];
+      if (sex) lines.push(`Sex: ${sex}`);
+      lines.push(`Diagnosis: ${diagParts.join(" ")}`);
+      if (woundDetails) lines.push(`Wound details: ${woundDetails}`);
+      lines.push(`MOT: ${mot}`);
+      lines.push(`DOT: ${dot}`);
+      lines.push(`PMHx: ${pmhx}`);
+      lines.push(`PSHx: ${pshx}`);
+      if (medLines.length) lines.push(`Medications: ${medLines.join("; ")}`);
+      if (bp) lines.push(`Blood pressure: ${bp} mmHg`);
+      if (bs) lines.push(`Blood sugar: ${bs} mg/dL`);
+      lines.push(`دفتر التأمين: ${ins}`);
+      lines.push(`Neurovascular: ${nvText}`);
+      palsies.forEach(p => lines.push(p));
+      if (posFindings.length) lines.push(`Positive findings: ${posFindings.join(", ")}`);
+      lines.push(`Emergency actions: ${actText}`);
+
+      const imaging = document.getElementById("imagingTxt").value.trim();
+      const labs = document.getElementById("labsTxt").value.trim();
+      const other = document.getElementById("otherFindingsTxt").value.trim();
+      const plan = document.getElementById("planTxt").value.trim();
+      if (imaging) lines.push(`Imaging: ${imaging}`);
+      if (labs) lines.push(`Labs: ${labs}`);
+      if (other) lines.push(`Other findings: ${other}`);
+      if (plan) lines.push(`Plan: ${plan}`);
+      return lines.join("\n");
+    }
+
+    function loadSavedReports() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveReportsList(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function renderSavedList() {
+      const list = loadSavedReports().sort((a, b) => b.updatedAt - a.updatedAt);
+      const wrap = document.getElementById("savedList");
+      document.getElementById("savedDetail").classList.add("hidden");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="muted">No saved reports yet.</div>`;
+        return;
+      }
+      wrap.innerHTML = "";
+      list.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "saved-item";
+        div.innerHTML = `<div><strong>${item.name || "Unnamed"}</strong> — ${item.diagnosis || "No diagnosis"}</div><div class="muted">${new Date(item.updatedAt).toLocaleString()}</div>`;
+        div.onclick = () => {
+          state.activeSavedId = item.id;
+          state.deleteConfirmId = null;
+          document.getElementById("deleteSavedBtn").textContent = "Delete";
+          document.getElementById("savedDetailText").value = item.text;
+          document.getElementById("savedDetail").classList.remove("hidden");
+        };
+        wrap.appendChild(div);
+      });
+    }
+
+    // Init UI
+    const motList = document.getElementById("motList");
+    MOT_OPTIONS.forEach(m => { const o = document.createElement("option"); o.value = m; motList.appendChild(o); });
+
+    const medsChips = document.getElementById("medsChips");
+    ["Anticoagulant", "Insulin", "Corticosteroids", "None"].forEach(m => {
+      const c = document.createElement("div");
+      c.className = "chip";
+      c.textContent = m;
+      c.onclick = () => {
+        if (m === "None") {
+          state.meds = state.meds.includes("None") ? [] : ["None"];
+        } else {
+          state.meds = state.meds.filter(x => x !== "None");
+          state.meds = state.meds.includes(m) ? state.meds.filter(x => x !== m) : [...state.meds, m];
+        }
+        medsChips.querySelectorAll(".chip").forEach(el => el.classList.toggle("selected", state.meds.includes(el.textContent)));
+        document.getElementById("anticoagBox").classList.toggle("hidden", !state.meds.includes("Anticoagulant"));
+      };
+      medsChips.appendChild(c);
+    });
+
+    const woundChips = document.getElementById("woundLocChips");
+    WOUND_LOCATIONS.forEach(loc => {
+      const c = document.createElement("div");
+      c.className = "chip";
+      c.textContent = loc;
+      c.onclick = () => {
+        state.woundLocs = state.woundLocs.includes(loc) ? state.woundLocs.filter(x => x !== loc) : [...state.woundLocs, loc];
+        c.classList.toggle("selected", state.woundLocs.includes(loc));
+      };
+      woundChips.appendChild(c);
+    });
+
+    const injurySearch = document.getElementById("injurySearch");
+    const injuryDropdown = document.getElementById("injuryDropdown");
+    function renderDropdown() {
+      const q = injurySearch.value.trim().toLowerCase();
+      injuryDropdown.innerHTML = "";
+      let count = 0;
+      Object.entries(INJURY_GROUPS).forEach(([group, data]) => {
+        const matches = Object.keys(data.items).filter(inj => inj.toLowerCase().includes(q) || group.toLowerCase().includes(q));
+        if (!matches.length) return;
+        const gl = document.createElement("div");
+        gl.className = "group-label";
+        gl.textContent = group;
+        injuryDropdown.appendChild(gl);
+        matches.forEach(inj => {
+          count++;
+          const item = document.createElement("div");
+          item.className = "opt-item";
+          item.textContent = inj;
+          item.onclick = () => selectInjury(inj, group);
+          injuryDropdown.appendChild(item);
+        });
+      });
+      if (q) {
+        const custom = document.createElement("div");
+        custom.className = "opt-item custom";
+        custom.textContent = `Use "${injurySearch.value.trim()}"`;
+        custom.onclick = () => selectInjury(injurySearch.value.trim(), "");
+        injuryDropdown.appendChild(custom);
+      }
+      injuryDropdown.classList.toggle("hidden", !count && !q);
+    }
+
+    function selectInjury(injury, group) {
+      state.injury = injury;
+      state.group = group;
+      state.answers = {};
+      injurySearch.value = injury;
+      injuryDropdown.classList.add("hidden");
+      document.getElementById("selectedInjuryBadge").textContent = `Selected: ${injury}${group ? ` (${group})` : ""}`;
+      document.getElementById("cutWoundSection").classList.toggle("hidden", injury.toLowerCase() !== "cut wound");
+      renderExam();
+      renderEmergencyActions();
+    }
+
+    injurySearch.addEventListener("focus", renderDropdown);
+    injurySearch.addEventListener("input", renderDropdown);
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#injurySearch") && !e.target.closest("#injuryDropdown")) {
+        injuryDropdown.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("pPmhx").addEventListener("input", checkConditionalPmhx);
+    document.getElementById("pMot").addEventListener("input", renderEmergencyActions);
+
+    document.getElementById("addCustomTestBtn").onclick = () => {
+      const inp = document.getElementById("customTestName");
+      const val = inp.value.trim();
+      if (!val || state.customTests.includes(val)) return;
+      state.customTests.push(val);
+      inp.value = "";
+      renderExam();
+    };
+
+    document.getElementById("createReportBtn").onclick = () => {
+      const text = buildReportText();
+      document.getElementById("reportOutput").value = text;
+      const name = document.getElementById("pName").value.trim() || "Unnamed";
+      const diagnosis = [document.getElementById("pSide").value, state.injury].filter(Boolean).join(" ") || "No diagnosis";
+      const list = loadSavedReports();
+      const idx = list.findIndex(r => r.name.toLowerCase() === name.toLowerCase() && name !== "Unnamed");
+      const rec = { id: idx >= 0 ? list[idx].id : String(Date.now()), name, diagnosis, updatedAt: Date.now(), text };
+      if (idx >= 0) list[idx] = rec; else list.push(rec);
+      saveReportsList(list);
+    };
+
+    document.getElementById("copyReportBtn").onclick = () => {
+      navigator.clipboard?.writeText(document.getElementById("reportOutput").value || "");
+    };
+
+    document.getElementById("newPatientBtn").onclick = () => {
+      state.newPatientConfirm++;
+      const btn = document.getElementById("newPatientBtn");
+      if (state.newPatientConfirm < 2) {
+        btn.textContent = "Tap again to clear";
+        setTimeout(() => { state.newPatientConfirm = 0; btn.textContent = "New patient (clear form)"; }, 3000);
+        return;
+      }
+      state.newPatientConfirm = 0;
+      btn.textContent = "New patient (clear form)";
+      state.injury = ""; state.group = ""; state.meds = []; state.woundLocs = []; state.answers = {}; state.customTests = [];
+      state.actions = { irrigation: "", staySutures: "", tripleAbx: "", tetanus: "", splint: "", genSurg: "", medConsult: "", uroConsult: "" };
+      document.querySelectorAll("input, textarea, select").forEach(el => { if (el.id !== "reportOutput") el.value = ""; });
+      medsChips.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
+      woundChips.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
+      document.getElementById("anticoagBox").classList.add("hidden");
+      document.getElementById("cutWoundSection").classList.add("hidden");
+      document.getElementById("selectedInjuryBadge").textContent = "Selected: None";
+      checkConditionalPmhx();
+      renderExam();
+      renderEmergencyActions();
+    };
+
+    document.getElementById("lastReportsBtn").onclick = () => {
+      document.getElementById("sheetView").classList.add("hidden");
+      document.getElementById("savedView").classList.remove("hidden");
+      renderSavedList();
+    };
+    document.getElementById("backToSheetBtn").onclick = () => {
+      document.getElementById("savedView").classList.add("hidden");
+      document.getElementById("sheetView").classList.remove("hidden");
+    };
+    document.getElementById("copySavedBtn").onclick = () => {
+      navigator.clipboard?.writeText(document.getElementById("savedDetailText").value || "");
+    };
+    document.getElementById("deleteSavedBtn").onclick = () => {
+      const id = state.activeSavedId;
+      if (!id) return;
+      const btn = document.getElementById("deleteSavedBtn");
+      if (state.deleteConfirmId !== id) {
+        state.deleteConfirmId = id;
+        btn.textContent = "Tap again to delete";
+        return;
+      }
+      const list = loadSavedReports().filter(r => r.id !== id);
+      saveReportsList(list);
+      state.deleteConfirmId = null;
+      state.activeSavedId = null;
+      btn.textContent = "Delete";
+      renderSavedList();
+    };
+
+    document.getElementById("closeInfoBtn").onclick = () => document.getElementById("infoModal").classList.add("hidden");
+    document.getElementById("themeBtn").onclick = () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    };
+
+    renderExam();
+    renderEmergencyActions();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Ortho ER Sheet</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn: #92400e;
+      --warn-soft: #fef3c7;
+      --chip: #e2e8f0;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #2dd4bf;
+      --accent-soft: #134e4a;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+      --chip: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+    .brand-sub { font-size: 0.85rem; color: var(--muted); }
+    .container { max-width: 760px; margin: 12px auto; padding: 0 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input[type="text"], input[type="number"], input[type="date"], textarea, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="dark"] button.primary { color: #042f2e; }
+    button.danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--chip);
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="dark"] .chip.selected { color: #042f2e; }
+    .dropdown {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 6px;
+      background: var(--card);
+    }
+    .group-label {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+    }
+    .opt-item {
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .opt-item:hover, .opt-item.custom { background: var(--accent-soft); }
+    .test-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .test-name { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+    .info-btn {
+      width: 24px; height: 24px; padding: 0;
+      border-radius: 50%; font-size: 0.8rem; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .seg { display: inline-flex; gap: 5px; }
+    .warn-box {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      margin: 8px 0;
+      font-weight: 600;
+    }
+    .hidden { display: none !important; }
+    .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .saved-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--bg);
+    }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: flex; align-items: center; justify-content: center; z-index: 60; padding: 14px;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      max-width: 480px; width: 100%; padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M7.5 6.5a2.5 2.5 0 1 1 3.2-2.4l.3 1.4.3-1.4a2.5 2.5 0 1 1 3.2 2.4c0 .7-.3 1.3-.8 1.7l.8 6.8c.5.4.8 1 .8 1.7a2.5 2.5 0 1 1-3.2 2.4l-.3-1.4-.3 1.4a2.5 2.5 0 1 1-3.2-2.4c0-.7.3-1.3.8-1.7l-.8-6.8c-.5-.4-.8-1-.8-1.7Z" stroke="currentColor" stroke-width="1.7" />
+      </svg>
+      <div>
+        <h1 class="brand-title">Ortho ER Sheet</h1>
+        <div class="brand-sub">حمزه الشرقاوي</div>
+      </div>
+    </div>
+    <button id="themeBtn" type="button">Dark Mode</button>
+  </header>
+
+  <main class="container">
+    <div id="sheetView">
+      <!-- 1. INJURY SELECTION -->
+      <section class="card">
+        <h2>1. Injury Selection</h2>
+        <input id="injurySearch" type="text" placeholder="Search injury or group (e.g., Scaphoid, Cut wound, Spine)..." autocomplete="off" />
+        <div id="injuryDropdown" class="dropdown hidden"></div>
+        <div id="selectedInjuryBadge" class="muted" style="margin-top:8px;">Selected: None</div>
+      </section>
+
+      <!-- 2. PATIENT DATA -->
+      <section class="card">
+        <h2>2. Patient Data</h2>
+        <div class="grid">
+          <div><label for="pName">Name</label><input id="pName" type="text" /></div>
+          <div><label for="pAge">Age</label><input id="pAge" type="number" min="0" max="130" /></div>
+          <div>
+            <label for="pSex">Sex</label>
+            <select id="pSex">
+              <option value="">-- Select --</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div>
+            <label for="pSide">Side</label>
+            <select id="pSide">
+              <option value="">-- Select --</option>
+              <option value="Right">Right</option>
+              <option value="Left">Left</option>
+              <option value="Bilateral">Bilateral</option>
+            </select>
+          </div>
+          <div>
+            <label for="pMot">MOT</label>
+            <input id="pMot" type="text" list="motList" placeholder="Search, choose or type..." />
+            <datalist id="motList"></datalist>
+          </div>
+          <div><label for="pDot">DOT</label><input id="pDot" type="date" /></div>
+          <div>
+            <label for="pInsurance">دفتر التأمين</label>
+            <select id="pInsurance">
+              <option value="">-- Select --</option>
+              <option value="ساري">ساري</option>
+              <option value="غير ساري">غير ساري</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid" style="margin-top:10px;">
+          <div><label for="pPmhx">PMHx</label><textarea id="pPmhx" placeholder="e.g., HTN, DM, no CAD"></textarea></div>
+          <div><label for="pPshx">PSHx</label><textarea id="pPshx"></textarea></div>
+        </div>
+        <div id="conditionalVitals" class="grid" style="margin-top:10px;">
+          <div id="bpWrap" class="hidden"><label for="pBp">Blood pressure (mmHg)</label><input id="pBp" type="text" placeholder="e.g., 140/90" /></div>
+          <div id="bsWrap" class="hidden"><label for="pBs">Blood sugar (mg/dL)</label><input id="pBs" type="text" placeholder="e.g., 210" /></div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Current medications</label>
+          <div id="medsChips" class="chips"></div>
+          <div id="anticoagBox" class="grid hidden" style="margin-top:8px;">
+            <div><label for="anticoagName">Anticoagulant name</label><input id="anticoagName" type="text" placeholder="e.g., Apixaban, Warfarin" /></div>
+            <div><label for="anticoagDate">Last dose date</label><input id="anticoagDate" type="date" /></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CUT WOUND ONLY -->
+      <section id="cutWoundSection" class="card hidden">
+        <h2>3. Cut Wound Details</h2>
+        <div class="grid" style="margin-bottom:8px;">
+          <div>
+            <label for="woundSide">Side</label>
+            <select id="woundSide">
+              <option value="">-- Select --</option>
+              <option value="Right">Right</option>
+              <option value="Left">Left</option>
+              <option value="Bilateral">Bilateral</option>
+            </select>
+          </div>
+        </div>
+        <label>Location (multi-select)</label>
+        <div id="woundLocChips" class="chips" style="margin-bottom:8px;"></div>
+        <label for="woundDetails">Wound details (zone, size, level)</label>
+        <textarea id="woundDetails"></textarea>
+      </section>
+
+      <!-- 4. EXAMINATION -->
+      <section class="card">
+        <h2>4. Examination</h2>
+        <div id="nvSection"></div>
+        <div id="injuryTestsSection" style="margin-top:8px;"></div>
+        <div class="test-row">
+          <div class="test-name">
+            <span>Open wound</span>
+            <button type="button" class="info-btn" data-info="Open wound">i</button>
+          </div>
+          <div id="openWoundSeg" class="seg"></div>
+        </div>
+        <div id="customTestsSection"></div>
+        <div class="actions-bar">
+          <input id="customTestName" type="text" placeholder="Custom test name..." style="max-width:240px;" />
+          <button id="addCustomTestBtn" type="button">Add test</button>
+        </div>
+      </section>
+
+      <!-- 5. EMERGENCY ACTIONS -->
+      <section class="card">
+        <h2>5. Emergency Actions</h2>
+        <div id="actionA" class="hidden"></div>
+        <div id="actionB"></div>
+        <div id="actionC" class="hidden"></div>
+        <div id="actionD" class="hidden"></div>
+        <div id="actionE" class="hidden"></div>
+        <div class="grid" style="margin-top:10px;">
+          <div><label for="imagingTxt">Imaging</label><textarea id="imagingTxt"></textarea></div>
+          <div><label for="labsTxt">Labs</label><textarea id="labsTxt"></textarea></div>
+          <div><label for="otherFindingsTxt">Other findings</label><textarea id="otherFindingsTxt"></textarea></div>
+          <div><label for="planTxt">Plan</label><textarea id="planTxt"></textarea></div>
+        </div>
+      </section>
+
+      <!-- 10. REPORT -->
+      <section class="card">
+        <h2>10. Report</h2>
+        <div class="actions-bar">
+          <button id="createReportBtn" class="primary" type="button">Create report</button>
+          <button id="copyReportBtn" type="button">Copy</button>
+          <button id="newPatientBtn" class="danger" type="button">New patient (clear form)</button>
+        </div>
+        <textarea id="reportOutput" style="margin-top:10px; min-height:220px;" placeholder="Generated report will appear here..."></textarea>
+      </section>
+
+      <!-- 11. SAVED REPORTS ENTRY -->
+      <section class="card">
+        <button id="lastReportsBtn" type="button" style="width:100%;">📋 Last reports</button>
+        <div class="muted" style="margin-top:8px; text-align:center;">
+          Saved on this phone only; keep it locked.
+        </div>
+      </section>
+    </div>
+
+    <!-- SAVED REPORTS VIEW -->
+    <section id="savedView" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0; border:none; padding:0;">📋 Last reports</h2>
+        <button id="backToSheetBtn" type="button">Back to sheet</button>
+      </div>
+      <div id="savedList"></div>
+      <div id="savedDetail" class="hidden" style="margin-top:12px;">
+        <textarea id="savedDetailText" style="min-height:200px;"></textarea>
+        <div class="actions-bar">
+          <button id="copySavedBtn" type="button">Copy</button>
+          <button id="deleteSavedBtn" class="danger" type="button">Delete</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="infoModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="infoTitle" style="margin:0 0 8px;"></h3>
+      <p id="infoBody" style="margin:0 0 14px;"></p>
+      <button id="closeInfoBtn" class="primary" type="button">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const MOT_OPTIONS = [
+      "Falling down", "Fall from height", "Fall on outstretched hand", "RTA - car occupant",
+      "RTA - motorcycle", "RTA - pedestrian", "RTA - tuk-tuk", "Direct trauma", "Twisting injury",
+      "Sports injury", "Heavy object fall / crush", "Door crush", "Glass cut", "Knife cut",
+      "Grinder / saw injury", "Machine injury", "Assault", "Gunshot", "Animal bite", "Human bite"
+    ];
+
+    const INJURY_GROUPS = {
+      "Shoulder and arm": {
+        items: {
+          "Clavicle fracture": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "Scapula fracture": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "AC joint injury": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "SC joint dislocation": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "Proximal humerus fracture": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "Humeral shaft fracture": ["Swelling/bruising", "Deformity", "Skin tenting"],
+          "Anterior shoulder dislocation": ["Squared-off shoulder", "Regimental badge numbness", "Previous dislocation"],
+          "Posterior shoulder dislocation": ["Squared-off shoulder", "Regimental badge numbness", "Previous dislocation"],
+          "Inferior shoulder dislocation": ["Squared-off shoulder", "Regimental badge numbness", "Previous dislocation"]
+        }
+      },
+      "Elbow and forearm": {
+        items: Object.fromEntries([
+          "Distal humerus fracture", "Olecranon fracture", "Radial head/neck fracture", "Coronoid fracture",
+          "Elbow dislocation", "Both bone forearm fracture", "Monteggia fracture", "Galeazzi fracture",
+          "Isolated ulna fracture", "Isolated radius shaft fracture"
+        ].map(k => [k, ["Elbow swelling", "Deformity", "Tense forearm", "Ulnar nerve symptoms"]]))
+      },
+      "Wrist and hand": {
+        items: {
+          "Distal radius fracture": ["Deformity", "Snuffbox tenderness", "DRUJ tenderness", "Median nerve symptoms"],
+          "Scaphoid fracture": ["Deformity", "Snuffbox tenderness", "DRUJ tenderness", "Median nerve symptoms"],
+          "Other carpal fracture": ["Deformity", "Snuffbox tenderness", "DRUJ tenderness", "Median nerve symptoms"],
+          "Perilunate/lunate dislocation": ["Deformity", "Snuffbox tenderness", "DRUJ tenderness", "Median nerve symptoms"],
+          "Metacarpal fracture": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Phalangeal fracture (hand)": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Finger dislocation": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Mallet finger": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Flexor tendon injury": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Extensor tendon injury": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"],
+          "Fingertip injury/amputation": ["Rotational deformity", "Loss of finger flexion", "Loss of finger extension", "Nail bed injury"]
+        }
+      },
+      "Hand surgery": {
+        items: {
+          "Cut wound": ["FDP deficit", "FDS deficit", "Extensor deficit", "Digital nerve sensory loss", "Poor capillary refill", "Exposed bone/tendon"],
+          "Crushed hand": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Degloving injury": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Ring avulsion": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Finger amputation": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Hand amputation": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "Open hand fracture": ["Poor capillary refill", "Exposed bone/tendon", "Rotational deformity"],
+          "High-pressure injection injury": ["Pain on passive stretch", "Swelling", "Fever"],
+          "Animal/human bite": ["Pain on passive stretch", "Swelling", "Fever"],
+          "Compartment syndrome of hand": ["Pain on passive stretch", "Swelling", "Fever"],
+          "Burn of hand": ["Pain on passive stretch", "Swelling", "Fever"]
+        }
+      },
+      "Pelvis and hip": {
+        items: {
+          "Pelvic ring injury": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Acetabulum fracture": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Pubic rami fracture": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Sacrum fracture": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Coccyx fracture": ["Pelvic tenderness", "Hemodynamic instability", "Blood at urethral meatus", "Perineal bruising"],
+          "Fracture neck of femur": ["Shortening", "External rotation", "Unable to SLR", "Unable to weight bear", "Pressure sores"],
+          "Intertrochanteric fracture": ["Shortening", "External rotation", "Unable to SLR", "Unable to weight bear", "Pressure sores"],
+          "Subtrochanteric fracture": ["Shortening", "External rotation", "Unable to SLR", "Unable to weight bear", "Pressure sores"],
+          "Periprosthetic hip fracture": ["Shortening", "External rotation", "Unable to SLR", "Unable to weight bear", "Pressure sores"],
+          "Posterior hip dislocation": ["Shortening", "Abnormal limb rotation", "Knee tenderness"],
+          "Anterior hip dislocation": ["Shortening", "Abnormal limb rotation", "Knee tenderness"],
+          "Prosthetic hip dislocation": ["Shortening", "Abnormal limb rotation", "Knee tenderness"]
+        }
+      },
+      "Thigh and knee": {
+        items: {
+          "Femoral shaft": ["Thigh deformity/swelling", "Knee effusion", "Hip tenderness", "Tense compartments"],
+          "Distal femur": ["Thigh deformity/swelling", "Knee effusion", "Hip tenderness", "Tense compartments"],
+          "Periprosthetic knee fracture": ["Thigh deformity/swelling", "Knee effusion", "Hip tenderness", "Tense compartments"],
+          "Patella fracture": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Patellar dislocation": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Knee dislocation": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "ACL injury": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "PCL injury": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Collateral ligament injury": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Meniscal injury": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Quadriceps tendon rupture": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"],
+          "Patellar tendon rupture": ["Effusion", "Unable to SLR", "Lachman", "Posterior drawer", "Valgus stress", "Varus stress", "McMurray"]
+        }
+      },
+      "Leg, ankle and foot": {
+        items: {
+          "Tibial plateau": ["Deformity", "Tense compartments", "Pain on passive toe stretch", "Skin at risk"],
+          "Tibial shaft": ["Deformity", "Tense compartments", "Pain on passive toe stretch", "Skin at risk"],
+          "Fibula": ["Deformity", "Tense compartments", "Pain on passive toe stretch", "Skin at risk"],
+          "Pilon fracture": ["Deformity", "Tense compartments", "Pain on passive toe stretch", "Skin at risk"],
+          "Ankle fracture": ["Medial malleolus tenderness", "Lateral malleolus tenderness", "Proximal fibula tenderness", "Squeeze test", "Skin tenting"],
+          "Ankle fracture-dislocation": ["Medial malleolus tenderness", "Lateral malleolus tenderness", "Proximal fibula tenderness", "Squeeze test", "Skin tenting"],
+          "Ankle sprain": ["Medial malleolus tenderness", "Lateral malleolus tenderness", "Proximal fibula tenderness", "Squeeze test", "Skin tenting"],
+          "Achilles tendon rupture": ["Thompson test (positive = rupture)", "Palpable gap", "Unable to single heel raise"],
+          "Calcaneus fracture": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Talus fracture": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Lisfranc injury": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Navicular/cuboid/cuneiform fracture": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Metatarsal fracture": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"],
+          "Toe fracture/dislocation": ["Foot swelling", "Plantar bruising", "Midfoot tenderness", "Unable to weight bear", "Skin at risk"]
+        }
+      },
+      "Spine": {
+        items: Object.fromEntries([
+          "Cervical spine injury", "Thoracic spine fracture", "Lumbar spine fracture", "Spinal cord injury", "Cauda equina syndrome"
+        ].map(k => [k, ["Midline tenderness", "Step deformity", "Saddle anesthesia", "Urinary retention/incontinence", "Reduced anal tone"]]))
+      },
+      "Children": {
+        items: {
+          "Supracondylar humerus fracture": ["Pucker sign", "Pink pulseless hand", "Tense forearm"],
+          "Lateral condyle fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Medial epicondyle fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Pulled elbow": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Physeal injury": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Greenstick/buckle fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Pediatric femur fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "Toddler fracture": ["Deformity", "Unable to use limb", "Suspected non-accidental injury"],
+          "SCFE": ["Unable to weight bear", "Fever", "Painful limited hip rotation"],
+          "Septic hip (child)": ["Unable to weight bear", "Fever", "Painful limited hip rotation"]
+        }
+      },
+      "Infection and other emergencies": {
+        items: {
+          "Septic arthritis": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Acute osteomyelitis": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Periprosthetic joint infection": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Surgical site infection": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Necrotizing fasciitis": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Flexor tenosynovitis": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Hand infection/abscess": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Diabetic foot infection": ["Fever", "Hot swollen joint/limb", "Painful range of motion", "Discharge"],
+          "Compartment syndrome": ["Tense compartments", "Pain on passive stretch", "Pain out of proportion"],
+          "Crush injury": ["Tense compartments", "Pain on passive stretch", "Pain out of proportion"],
+          "Open fracture": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Traumatic amputation": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Penetrating/gunshot limb injury": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Vascular injury": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Peripheral nerve injury": ["Active bleeding", "Exposed bone/tendon", "Contamination"],
+          "Polytrauma": ["Active bleeding", "Exposed bone/tendon", "Contamination"]
+        }
+      }
+    };
+
+    const WOUND_LOCATIONS = [
+      "Thumb", "Index", "Middle", "Ring", "Little", "Palm", "Hand dorsum",
+      "Wrist volar", "Wrist dorsal", "Forearm volar", "Forearm dorsal", "Elbow"
+    ];
+
+    const INFO_GUIDE = {
+      "Distal pulses": "Palpate radial/ulnar or dorsalis pedis/posterior tibial, compare sides, capillary refill under 2 s, Doppler if not felt.",
+      "Sensation": "Eyes closed, light touch in each nerve territory distal to the injury, compare.",
+      "Motor": "Thumb up, OK sign, spread fingers; dorsiflex ankle and big toe, plantarflex.",
+      "Wrist extension": "Forearm pronated, lift the wrist. Positive = wrist drop or weakness.",
+      "OK sign": "Circle with thumb and index tips. Positive = flat pinch.",
+      "Thumb abduction": "Palm up, lift thumb to ceiling against resistance.",
+      "Finger abduction": "Spread fingers against resistance, or cross index and middle.",
+      "Thumb/finger extension": "Thumbs up, extend fingers at MCP joints.",
+      "Shoulder abduction": "Feel deltoid contract without moving the shoulder.",
+      "Elbow flexion": "Feel biceps contract.",
+      "Dorsiflexion": "Pull foot and big toe up. Eversion: turn sole outwards. Plantarflexion: push foot down.",
+      "Open wound": "Expose whole limb; wound near a fracture is open until proven otherwise.",
+      "Swelling/bruising": "Compare sides.",
+      "Elbow swelling": "Compare sides.",
+      "Foot swelling": "Compare sides.",
+      "Deformity": "Angulation, rotation, shortening, step.",
+      "Skin tenting": "Bone pushing skin, blanching, blisters, dusky skin.",
+      "Skin at risk": "Bone pushing skin, blanching, blisters, dusky skin.",
+      "Squared-off shoulder": "Loss of round deltoid contour.",
+      "Regimental badge numbness": "Light touch over lateral upper arm.",
+      "Previous dislocation": "Ask episodes and how reduced.",
+      "Tense forearm": "Palpate and compare; soft feel does not exclude compartment syndrome.",
+      "Tense compartments": "Palpate and compare; soft feel does not exclude compartment syndrome.",
+      "Ulnar nerve symptoms": "Little finger sensation, finger abduction.",
+      "Median nerve symptoms": "Index tip sensation, thumb abduction.",
+      "Snuffbox tenderness": "Ulnar-deviate wrist, press snuffbox.",
+      "DRUJ tenderness": "Press distal radioulnar joint.",
+      "Rotational deformity": "Flexed fingers point to scaphoid without overlap.",
+      "Loss of finger flexion": "Make a fist.",
+      "Loss of finger extension": "Straighten each finger.",
+      "Nail bed injury": "Haematoma, avulsion, laceration.",
+      "FDP deficit": "Hold middle phalanx, bend fingertip. Positive = cannot.",
+      "FDS deficit": "Hold other fingers extended, bend tested finger at PIP. Unreliable in index.",
+      "Extensor deficit": "Extend against resistance; lag, weakness or pain.",
+      "Digital nerve sensory loss": "Before local anaesthetic, test both sides of fingertip.",
+      "Poor capillary refill": "Positive if over 2 s.",
+      "Exposed bone/tendon": "Inspect, no blind probing.",
+      "Pelvic tenderness": "Gentle palpation, do not spring.",
+      "Hemodynamic instability": "HR, BP, refill, consciousness.",
+      "Blood at urethral meatus": "Inspect before catheter.",
+      "Perineal bruising": "Inspect with chaperone.",
+      "Shortening": "Compare heels/malleoli with pelvis level.",
+      "External rotation": "Foot rolls outwards; marked = almost flat on outer border.",
+      "Abnormal limb rotation": "Posterior hip flexed, adducted, internally rotated; anterior abducted, externally rotated.",
+      "Unable to SLR": "Lift straight leg, do not force.",
+      "Unable to weight bear": "Ask history, do not stand a suspected fracture.",
+      "Pressure sores": "Log roll, sacrum and heels.",
+      "Knee tenderness": "Patella, joint lines, condyles.",
+      "Hip tenderness": "Groin, greater trochanter.",
+      "Thigh deformity/swelling": "Compare girth.",
+      "Knee effusion": "Patellar tap or sweep.",
+      "Effusion": "Patellar tap or sweep.",
+      "Lachman": "Knee 20-30 deg, pull tibia forward; more travel or soft end point.",
+      "Posterior drawer": "Knee 90 deg, push tibia back.",
+      "Valgus stress": "At 0 and 30 deg; opening or pain.",
+      "Varus stress": "At 0 and 30 deg; opening or pain.",
+      "McMurray": "Flex, rotate, extend with stress; painful click.",
+      "Pain on passive toe stretch": "Severe pain suggests compartment syndrome.",
+      "Pain on passive stretch": "Severe pain suggests compartment syndrome.",
+      "Pain out of proportion": "Not eased by analgesia.",
+      "Medial malleolus tenderness": "Posterior edge and tip.",
+      "Lateral malleolus tenderness": "Posterior edge and tip.",
+      "Proximal fibula tenderness": "Head and neck.",
+      "Squeeze test": "Mid calf; pain at syndesmosis; skip if obvious fracture.",
+      "Thompson test (positive = rupture)": "Prone, squeeze calf; positive = no plantarflexion.",
+      "Palpable gap": "2-6 cm above insertion.",
+      "Unable to single heel raise": "Only if safe.",
+      "Plantar bruising": "Suggests Lisfranc.",
+      "Midfoot tenderness": "Palpate tarsometatarsal joints.",
+      "Midline tenderness": "Immobilised, log roll, palpate spinous processes.",
+      "Step deformity": "Immobilised, log roll, palpate spinous processes.",
+      "Saddle anesthesia": "Light touch and pinprick perineum.",
+      "Urinary retention/incontinence": "Ask, bladder scan.",
+      "Reduced anal tone": "PR with consent and chaperone.",
+      "Pucker sign": "Dimpling in front of elbow.",
+      "Pink pulseless hand": "Urgent escalation.",
+      "Unable to use limb": "Watch child reach or stand.",
+      "Suspected non-accidental injury": "History does not fit, delay, unusual bruises; follow protocol.",
+      "Painful limited hip rotation": "Gentle roll, do not force.",
+      "Fever": "Measure and ask.",
+      "Hot swollen joint/limb": "Compare warmth.",
+      "Painful range of motion": "Gentle passive movement.",
+      "Discharge": "Colour, amount, smell; sample before antibiotics if stable.",
+      "Active bleeding": "Direct pressure; tourniquet if life-threatening.",
+      "Contamination": "Soil, water, bite, farm."
+    };
+
+    const STORAGE_KEY = "ortho_er_reports_v1";
+    let state = {
+      injury: "",
+      group: "",
+      meds: [],
+      woundLocs: [],
+      answers: {},
+      customTests: [],
+      actions: {
+        irrigation: "", staySutures: "", tripleAbx: "", tetanus: "",
+        splint: "", genSurg: "", medConsult: "", uroConsult: ""
+      },
+      newPatientConfirm: 0,
+      activeSavedId: null,
+      deleteConfirmId: null
+    };
+
+    function getMotorTests(injury) {
+      const l = injury.toLowerCase();
+      if (l.includes("humeral shaft")) return [
+        { label: "Wrist extension", nerve: "radial" },
+        { label: "Thumb/finger extension", nerve: "radial" }
+      ];
+      if (l.includes("proximal humerus") || l.includes("shoulder dislocation")) return [
+        { label: "Shoulder abduction", nerve: "axillary" },
+        { label: "Elbow flexion", nerve: "musculocutaneous" }
+      ];
+      if (l.includes("clavicle") || l.includes("scapula")) return [
+        { label: "Shoulder abduction", nerve: "brachial plexus" },
+        { label: "Elbow flexion", nerve: "brachial plexus" },
+        { label: "Wrist extension", nerve: "radial" },
+        { label: "Finger abduction", nerve: "ulnar" }
+      ];
+      if (["supracondylar", "distal humerus", "olecranon", "elbow dislocation", "pulled elbow", "condyle", "epicondyle"].some(k => l.includes(k))) return [
+        { label: "Wrist extension", nerve: "radial" },
+        { label: "OK sign", nerve: "AIN" },
+        { label: "Thumb abduction", nerve: "median" },
+        { label: "Finger abduction", nerve: "ulnar" }
+      ];
+      if (["radial head", "coronoid", "forearm", "monteggia", "galeazzi", "ulna", "radius shaft"].some(k => l.includes(k))) return [
+        { label: "Thumb/finger extension", nerve: "PIN" },
+        { label: "OK sign", nerve: "AIN" },
+        { label: "Finger abduction", nerve: "ulnar" }
+      ];
+      if (["cut wound", "metacarpal", "phalangeal", "crush", "degloving", "hand amputation", "open hand", "hand compartment", "hand burn", "hand infection"].some(k => l.includes(k))) return [
+        { label: "Wrist extension", nerve: "radial" },
+        { label: "OK sign", nerve: "AIN" },
+        { label: "Thumb abduction", nerve: "median" },
+        { label: "Finger abduction", nerve: "ulnar" },
+        { label: "Thumb/finger extension", nerve: "PIN" }
+      ];
+      if (["distal radius", "carpal", "scaphoid", "lunate"].some(k => l.includes(k))) return [
+        { label: "Thumb abduction", nerve: "median" },
+        { label: "Finger abduction", nerve: "ulnar" }
+      ];
+      if (["nof", "neck of femur", "intertrochanteric", "periprosthetic hip", "hip dislocation", "septic hip", "acetabulum", "pelvic ring", "sacrum"].some(k => l.includes(k))) return [
+        { label: "Dorsiflexion", nerve: "sciatic (peroneal)" },
+        { label: "Plantarflexion", nerve: "sciatic (tibial)" }
+      ];
+      if (["femoral shaft", "distal femur", "knee dislocation", "periprosthetic knee", "collateral", "tibial", "pilon", "ankle", "fibula", "toddler"].some(k => l.includes(k))) return [
+        { label: "Dorsiflexion", nerve: "deep peroneal" },
+        { label: "Eversion", nerve: "superficial peroneal" },
+        { label: "Plantarflexion", nerve: "tibial" }
+      ];
+      return [];
+    }
+
+    function getSplint(injury) {
+      const l = injury.toLowerCase();
+      if (l.includes("pelvic ring")) return "Pelvic binder";
+      if (l.includes("cervical") || l.includes("spinal cord")) return "Rigid cervical collar + spinal precautions";
+      if (l.includes("thoracic") || l.includes("lumbar")) return "Spinal precautions (log roll)";
+      if (l.includes("neck of femur") || l.includes("intertrochanteric") || l.includes("periprosthetic hip")) return "Pillow support, no routine traction";
+      if (l.includes("subtrochanteric") || l.includes("femoral shaft") || l.includes("pediatric femur")) return "Thomas splint / skin traction";
+      if (l.includes("acetabulum") || l.includes("hip dislocation")) return "Skin traction (after reduction if dislocated)";
+      if (l.includes("patella") || l.includes("quadriceps") || l.includes("patellar tendon")) return "Cylinder slab / knee immobilizer";
+      if (l.includes("distal femur") || l.includes("periprosthetic knee") || l.includes("knee dislocation") || l.includes("tibial") || l.includes("fibula") || l.includes("toddler")) return "Above-knee back slab";
+      if (l.includes("ankle sprain")) return "Below-knee back slab / ankle brace";
+      if (["ankle fracture", "pilon", "talus", "calcaneus", "lisfranc", "navicular", "metatarsal", "achilles"].some(k => l.includes(k))) return "Below-knee back slab (Achilles in equinus)";
+      if (l.includes("toe")) return "Buddy strapping";
+      if (["clavicle", "scapula", "ac joint", "sc joint", "shoulder dislocation", "proximal humerus"].some(k => l.includes(k))) return "Arm sling / collar and cuff";
+      if (l.includes("humeral shaft")) return "U-slab";
+      if (["supracondylar", "distal humerus", "olecranon", "radial head", "coronoid", "elbow dislocation", "lateral condyle", "medial epicondyle", "forearm", "monteggia", "galeazzi", "ulna", "radius shaft"].some(k => l.includes(k))) return "Above-elbow back slab";
+      if (l.includes("scaphoid")) return "Thumb spica slab";
+      if (["distal radius", "greenstick", "carpal", "perilunate"].some(k => l.includes(k))) return "Below-elbow slab";
+      if (l.includes("metacarpal")) return "Gutter / thumb spica slab (safe position)";
+      if (l.includes("mallet")) return "Mallet splint (DIP extension)";
+      if (l.includes("phalangeal") || l.includes("finger dislocation")) return "Finger splint / buddy strapping";
+      if (l.includes("flexor tendon")) return "Dorsal blocking slab";
+      if (l.includes("extensor tendon")) return "Volar slab in extension";
+      if (["cut wound", "crush", "degloving", "amputation", "compartment syndrome of hand", "burn of hand", "hand infection"].some(k => l.includes(k))) return "Volar slab (position of safety)";
+      return "Splint / slab";
+    }
+
+    function renderSeg(key, options, container) {
+      container.innerHTML = "";
+      options.forEach(opt => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = opt;
+        if (state.answers[key] === opt) b.classList.add("active");
+        b.onclick = () => {
+          state.answers[key] = state.answers[key] === opt ? "" : opt;
+          renderExam();
+          renderEmergencyActions();
+        };
+        container.appendChild(b);
+      });
+    }
+
+    function showInfo(title) {
+      document.getElementById("infoTitle").textContent = title;
+      document.getElementById("infoBody").textContent = INFO_GUIDE[title] || "Inspect and compare sides clinically.";
+      document.getElementById("infoModal").classList.remove("hidden");
+    }
+
+    function renderExam() {
+      const nv = document.getElementById("nvSection");
+      const motors = getMotorTests(state.injury);
+      nv.innerHTML = "";
+
+      const addRow = (key, label, opts, infoKey, extraTag = "") => {
+        const row = document.createElement("div");
+        row.className = "test-row";
+        const left = document.createElement("div");
+        left.className = "test-name";
+        left.innerHTML = `<span>${label}${extraTag}</span>`;
+        const ib = document.createElement("button");
+        ib.type = "button";
+        ib.className = "info-btn";
+        ib.textContent = "i";
+        ib.onclick = () => showInfo(infoKey);
+        left.appendChild(ib);
+
+        const seg = document.createElement("div");
+        seg.className = "seg";
+        opts.forEach(o => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = o;
+          if (state.answers[key] === o) btn.classList.add("active");
+          btn.onclick = () => {
+            state.answers[key] = state.answers[key] === o ? "" : o;
+            renderExam();
+          };
+          seg.appendChild(btn);
+        });
+        row.append(left, seg);
+        return row;
+      };
+
+      nv.appendChild(addRow("nv_pulses", "Distal pulses", ["Intact", "Diminished or Absent"], "Distal pulses"));
+      nv.appendChild(addRow("nv_sensation", "Sensation", ["Intact", "Impaired"], "Sensation"));
+      if (motors.length) {
+        motors.forEach(m => {
+          nv.appendChild(addRow("motor_" + m.label, m.label, ["Negative", "Positive"], m.label, ` (${m.nerve})`));
+        });
+      } else {
+        nv.appendChild(addRow("nv_motor", "Motor", ["Intact", "Impaired"], "Motor"));
+      }
+
+      const injSec = document.getElementById("injuryTestsSection");
+      injSec.innerHTML = "";
+      const tests = (INJURY_GROUPS[state.group]?.items?.[state.injury]) || [];
+      tests.forEach(t => {
+        injSec.appendChild(addRow("test_" + t, t, ["Negative", "Positive"], t));
+      });
+
+      const isCut = state.injury.toLowerCase() === "cut wound";
+      const openRow = document.getElementById("openWoundSeg").parentElement;
+      openRow.classList.toggle("hidden", isCut);
+      renderSeg("open_wound", ["No", "Yes"], document.getElementById("openWoundSeg"));
+
+      const custSec = document.getElementById("customTestsSection");
+      custSec.innerHTML = "";
+      state.customTests.forEach(t => {
+        custSec.appendChild(addRow("custom_" + t, t, ["Negative", "Positive"], t));
+      });
+    }
+
+    function renderEmergencyActions() {
+      const l = state.injury.toLowerCase();
+      const openYes = state.answers["open_wound"] === "Yes";
+      const showA = ["cut wound", "open fracture", "amputation", "degloving", "bite", "penetrating", "avulsion", "crush", "nail bed", "fingertip", "injection"].some(k => l.includes(k)) || openYes;
+
+      const makeActionGroup = (id, title, items) => {
+        const el = document.getElementById(id);
+        el.innerHTML = `<div class="muted" style="font-weight:700;margin-top:6px;">${title}</div>`;
+        items.forEach(([key, label, opts]) => {
+          const row = document.createElement("div");
+          row.className = "test-row";
+          const span = document.createElement("span");
+          span.textContent = label;
+          const seg = document.createElement("div");
+          seg.className = "seg";
+          opts.forEach(o => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = o;
+            if (state.actions[key] === o) b.classList.add("active");
+            b.onclick = () => {
+              state.actions[key] = state.actions[key] === o ? "" : o;
+              renderEmergencyActions();
+            };
+            seg.appendChild(b);
+          });
+          row.append(span, seg);
+          el.appendChild(row);
+        });
+      };
+
+      const aEl = document.getElementById("actionA");
+      aEl.classList.toggle("hidden", !showA);
+      if (showA) {
+        makeActionGroup("actionA", "A) Wound / Contamination Care", [
+          ["irrigation", "Irrigation / washing", ["Done", "Not done"]],
+          ["staySutures", "Stay sutures", ["Taken", "Not taken"]],
+          ["tripleAbx", "Triple antibiotics", ["Prescribed", "Not prescribed"]],
+          ["tetanus", "Tetanus prophylaxis", ["Given", "Not given"]]
+        ]);
+      }
+
+      makeActionGroup("actionB", `B) Splint (${getSplint(state.injury)})`, [
+        ["splint", "Splint", ["Done", "Not done"]]
+      ]);
+
+      const mot = document.getElementById("pMot").value.toLowerCase();
+      const showC = ["rta", "road traffic", "car", "motor"].some(k => mot.includes(k));
+      const cEl = document.getElementById("actionC");
+      cEl.classList.toggle("hidden", !showC);
+      if (showC) makeActionGroup("actionC", "C) Trauma Consult", [["genSurg", "General surgery consult", ["Done", "Not done"]]]);
+
+      const pmhx = document.getElementById("pPmhx").value.trim();
+      const dEl = document.getElementById("actionD");
+      dEl.classList.toggle("hidden", !pmhx);
+      if (pmhx) makeActionGroup("actionD", "D) Medical Consult", [["medConsult", "Internal medicine consult for drugs", ["Done", "Not done"]]]);
+
+      const showE = ["pelvic ring", "acetabulum", "pubic rami", "sacrum"].some(k => l.includes(k));
+      const eEl = document.getElementById("actionE");
+      eEl.classList.toggle("hidden", !showE);
+      if (showE) {
+        makeActionGroup("actionE", "E) Urology", [["uroConsult", "Urology consult for catheter", ["Done", "Not done"]]]);
+        const warn = document.createElement("div");
+        warn.className = "warn-box";
+        warn.textContent = "Warning: blood at meatus or suspected urethral injury = no catheter before urology review.";
+        eEl.appendChild(warn);
+      }
+    }
+
+    function checkConditionalPmhx() {
+      const raw = document.getElementById("pPmhx").value;
+      const cleaned = raw.replace(/\b(no|denies|negative for)\s+(dm|diabetes|htn|hypertension)\b/gi, "");
+      const hasHtn = /\b(htn|hypertension)\b/i.test(cleaned);
+      const hasDm = /\b(dm|diabetes)\b/i.test(cleaned);
+      document.getElementById("bpWrap").classList.toggle("hidden", !hasHtn);
+      document.getElementById("bsWrap").classList.toggle("hidden", !hasDm);
+      renderEmergencyActions();
+    }
+
+    function formatDot(val) {
+      if (!val) return "Not recorded";
+      const [y, m, d] = val.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function buildReportText() {
+      const name = document.getElementById("pName").value.trim() || "Not recorded";
+      const age = document.getElementById("pAge").value.trim() || "Not recorded";
+      const sex = document.getElementById("pSex").value;
+      const side = document.getElementById("pSide").value;
+      const mot = document.getElementById("pMot").value.trim() || "Not recorded";
+      const dot = formatDot(document.getElementById("pDot").value);
+      const ins = document.getElementById("pInsurance").value || "Not recorded";
+      const pmhx = document.getElementById("pPmhx").value.trim() || "Not recorded";
+      const pshx = document.getElementById("pPshx").value.trim() || "Not recorded";
+      const bp = document.getElementById("pBp").value.trim();
+      const bs = document.getElementById("pBs").value.trim();
+
+      const isCut = state.injury.toLowerCase() === "cut wound";
+      const woundSites = isCut ? [document.getElementById("woundSide").value, ...state.woundLocs].filter(Boolean).join(", ") : "";
+      const diagParts = [side, state.injury || "Not recorded", isCut && woundSites ? `(${woundSites})` : ""].filter(Boolean);
+      const woundDetails = isCut ? document.getElementById("woundDetails").value.trim() : "";
+
+      const medLines = [];
+      if (!state.meds.includes("None")) {
+        if (state.meds.includes("Anticoagulant")) {
+          const dn = document.getElementById("anticoagName").value.trim() || "anticoagulant";
+          const dd = formatDot(document.getElementById("anticoagDate").value);
+          medLines.push(`On ${dn}, last dose: ${dd}`);
+        }
+        if (state.meds.includes("Insulin")) medLines.push("On insulin");
+        if (state.meds.includes("Corticosteroids")) medLines.push("On corticosteroids");
+      }
+
+      const nvParts = [];
+      if (state.answers["nv_pulses"]) nvParts.push(`Pulses: ${state.answers["nv_pulses"]}`);
+      if (state.answers["nv_sensation"]) nvParts.push(`Sensation: ${state.answers["nv_sensation"]}`);
+      if (state.answers["nv_motor"]) nvParts.push(`Motor: ${state.answers["nv_motor"]}`);
+      const nvText = nvParts.length ? nvParts.join(", ") : "Not examined";
+
+      const palsies = [];
+      getMotorTests(state.injury).forEach(m => {
+        if (state.answers["motor_" + m.label] === "Positive") {
+          palsies.push(`🚨 ${m.nerve} palsy (suspected)`);
+        }
+      });
+
+      const posFindings = [];
+      Object.entries(state.answers).forEach(([k, v]) => {
+        if (v === "Positive" && (k.startsWith("test_") || k.startsWith("custom_"))) {
+          posFindings.push(k.replace(/^(test_|custom_)/, ""));
+        }
+      });
+      if (state.answers["open_wound"] === "Yes") posFindings.push("Open wound: Yes");
+
+      const actParts = [];
+      const mapAct = [
+        ["irrigation", "Irrigation"], ["staySutures", "Stay sutures"], ["tripleAbx", "Triple antibiotics"],
+        ["tetanus", "Tetanus"], ["splint", "Splint"], ["genSurg", "Gen surg consult"],
+        ["medConsult", "Med consult"], ["uroConsult", "Urology consult"]
+      ];
+      mapAct.forEach(([k, label]) => { if (state.actions[k]) actParts.push(`${label}: ${state.actions[k]}`); });
+      const actText = actParts.length ? actParts.join(" | ") : "Not recorded";
+
+      const lines = [
+        `Name: ${name}`,
+        `Age: ${age}`
+      ];
+      if (sex) lines.push(`Sex: ${sex}`);
+      lines.push(`Diagnosis: ${diagParts.join(" ")}`);
+      if (woundDetails) lines.push(`Wound details: ${woundDetails}`);
+      lines.push(`MOT: ${mot}`);
+      lines.push(`DOT: ${dot}`);
+      lines.push(`PMHx: ${pmhx}`);
+      lines.push(`PSHx: ${pshx}`);
+      if (medLines.length) lines.push(`Medications: ${medLines.join("; ")}`);
+      if (bp) lines.push(`Blood pressure: ${bp} mmHg`);
+      if (bs) lines.push(`Blood sugar: ${bs} mg/dL`);
+      lines.push(`دفتر التأمين: ${ins}`);
+      lines.push(`Neurovascular: ${nvText}`);
+      palsies.forEach(p => lines.push(p));
+      if (posFindings.length) lines.push(`Positive findings: ${posFindings.join(", ")}`);
+      lines.push(`Emergency actions: ${actText}`);
+
+      const imaging = document.getElementById("imagingTxt").value.trim();
+      const labs = document.getElementById("labsTxt").value.trim();
+      const other = document.getElementById("otherFindingsTxt").value.trim();
+      const plan = document.getElementById("planTxt").value.trim();
+      if (imaging) lines.push(`Imaging: ${imaging}`);
+      if (labs) lines.push(`Labs: ${labs}`);
+      if (other) lines.push(`Other findings: ${other}`);
+      if (plan) lines.push(`Plan: ${plan}`);
+      return lines.join("\n");
+    }
+
+    function loadSavedReports() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveReportsList(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function renderSavedList() {
+      const list = loadSavedReports().sort((a, b) => b.updatedAt - a.updatedAt);
+      const wrap = document.getElementById("savedList");
+      document.getElementById("savedDetail").classList.add("hidden");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="muted">No saved reports yet.</div>`;
+        return;
+      }
+      wrap.innerHTML = "";
+      list.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "saved-item";
+        div.innerHTML = `<div><strong>${item.name || "Unnamed"}</strong> — ${item.diagnosis || "No diagnosis"}</div><div class="muted">${new Date(item.updatedAt).toLocaleString()}</div>`;
+        div.onclick = () => {
+          state.activeSavedId = item.id;
+          state.deleteConfirmId = null;
+          document.getElementById("deleteSavedBtn").textContent = "Delete";
+          document.getElementById("savedDetailText").value = item.text;
+          document.getElementById("savedDetail").classList.remove("hidden");
+        };
+        wrap.appendChild(div);
+      });
+    }
+
+    // Init UI
+    const motList = document.getElementById("motList");
+    MOT_OPTIONS.forEach(m => { const o = document.createElement("option"); o.value = m; motList.appendChild(o); });
+
+    const medsChips = document.getElementById("medsChips");
+    ["Anticoagulant", "Insulin", "Corticosteroids", "None"].forEach(m => {
+      const c = document.createElement("div");
+      c.className = "chip";
+      c.textContent = m;
+      c.onclick = () => {
+        if (m === "None") {
+          state.meds = state.meds.includes("None") ? [] : ["None"];
+        } else {
+          state.meds = state.meds.filter(x => x !== "None");
+          state.meds = state.meds.includes(m) ? state.meds.filter(x => x !== m) : [...state.meds, m];
+        }
+        medsChips.querySelectorAll(".chip").forEach(el => el.classList.toggle("selected", state.meds.includes(el.textContent)));
+        document.getElementById("anticoagBox").classList.toggle("hidden", !state.meds.includes("Anticoagulant"));
+      };
+      medsChips.appendChild(c);
+    });
+
+    const woundChips = document.getElementById("woundLocChips");
+    WOUND_LOCATIONS.forEach(loc => {
+      const c = document.createElement("div");
+      c.className = "chip";
+      c.textContent = loc;
+      c.onclick = () => {
+        state.woundLocs = state.woundLocs.includes(loc) ? state.woundLocs.filter(x => x !== loc) : [...state.woundLocs, loc];
+        c.classList.toggle("selected", state.woundLocs.includes(loc));
+      };
+      woundChips.appendChild(c);
+    });
+
+    const injurySearch = document.getElementById("injurySearch");
+    const injuryDropdown = document.getElementById("injuryDropdown");
+    function renderDropdown() {
+      const q = injurySearch.value.trim().toLowerCase();
+      injuryDropdown.innerHTML = "";
+      let count = 0;
+      Object.entries(INJURY_GROUPS).forEach(([group, data]) => {
+        const matches = Object.keys(data.items).filter(inj => inj.toLowerCase().includes(q) || group.toLowerCase().includes(q));
+        if (!matches.length) return;
+        const gl = document.createElement("div");
+        gl.className = "group-label";
+        gl.textContent = group;
+        injuryDropdown.appendChild(gl);
+        matches.forEach(inj => {
+          count++;
+          const item = document.createElement("div");
+          item.className = "opt-item";
+          item.textContent = inj;
+          item.onclick = () => selectInjury(inj, group);
+          injuryDropdown.appendChild(item);
+        });
+      });
+      if (q) {
+        const custom = document.createElement("div");
+        custom.className = "opt-item custom";
+        custom.textContent = `Use "${injurySearch.value.trim()}"`;
+        custom.onclick = () => selectInjury(injurySearch.value.trim(), "");
+        injuryDropdown.appendChild(custom);
+      }
+      injuryDropdown.classList.toggle("hidden", !count && !q);
+    }
+
+    function selectInjury(injury, group) {
+      state.injury = injury;
+      state.group = group;
+      state.answers = {};
+      injurySearch.value = injury;
+      injuryDropdown.classList.add("hidden");
+      document.getElementById("selectedInjuryBadge").textContent = `Selected: ${injury}${group ? ` (${group})` : ""}`;
+      document.getElementById("cutWoundSection").classList.toggle("hidden", injury.toLowerCase() !== "cut wound");
+      renderExam();
+      renderEmergencyActions();
+    }
+
+    injurySearch.addEventListener("focus", renderDropdown);
+    injurySearch.addEventListener("input", renderDropdown);
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#injurySearch") && !e.target.closest("#injuryDropdown")) {
+        injuryDropdown.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("pPmhx").addEventListener("input", checkConditionalPmhx);
+    document.getElementById("pMot").addEventListener("input", renderEmergencyActions);
+
+    document.getElementById("addCustomTestBtn").onclick = () => {
+      const inp = document.getElementById("customTestName");
+      const val = inp.value.trim();
+      if (!val || state.customTests.includes(val)) return;
+      state.customTests.push(val);
+      inp.value = "";
+      renderExam();
+    };
+
+    document.getElementById("createReportBtn").onclick = () => {
+      const text = buildReportText();
+      document.getElementById("reportOutput").value = text;
+      const name = document.getElementById("pName").value.trim() || "Unnamed";
+      const diagnosis = [document.getElementById("pSide").value, state.injury].filter(Boolean).join(" ") || "No diagnosis";
+      const list = loadSavedReports();
+      const idx = list.findIndex(r => r.name.toLowerCase() === name.toLowerCase() && name !== "Unnamed");
+      const rec = { id: idx >= 0 ? list[idx].id : String(Date.now()), name, diagnosis, updatedAt: Date.now(), text };
+      if (idx >= 0) list[idx] = rec; else list.push(rec);
+      saveReportsList(list);
+    };
+
+    document.getElementById("copyReportBtn").onclick = () => {
+      navigator.clipboard?.writeText(document.getElementById("reportOutput").value || "");
+    };
+
+    document.getElementById("newPatientBtn").onclick = () => {
+      state.newPatientConfirm++;
+      const btn = document.getElementById("newPatientBtn");
+      if (state.newPatientConfirm < 2) {
+        btn.textContent = "Tap again to clear";
+        setTimeout(() => { state.newPatientConfirm = 0; btn.textContent = "New patient (clear form)"; }, 3000);
+        return;
+      }
+      state.newPatientConfirm = 0;
+      btn.textContent = "New patient (clear form)";
+      state.injury = ""; state.group = ""; state.meds = []; state.woundLocs = []; state.answers = {}; state.customTests = [];
+      state.actions = { irrigation: "", staySutures: "", tripleAbx: "", tetanus: "", splint: "", genSurg: "", medConsult: "", uroConsult: "" };
+      document.querySelectorAll("input, textarea, select").forEach(el => { if (el.id !== "reportOutput") el.value = ""; });
+      medsChips.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
+      woundChips.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
+      document.getElementById("anticoagBox").classList.add("hidden");
+      document.getElementById("cutWoundSection").classList.add("hidden");
+      document.getElementById("selectedInjuryBadge").textContent = "Selected: None";
+      checkConditionalPmhx();
+      renderExam();
+      renderEmergencyActions();
+    };
+
+    document.getElementById("lastReportsBtn").onclick = () => {
+      document.getElementById("sheetView").classList.add("hidden");
+      document.getElementById("savedView").classList.remove("hidden");
+      renderSavedList();
+    };
+    document.getElementById("backToSheetBtn").onclick = () => {
+      document.getElementById("savedView").classList.add("hidden");
+      document.getElementById("sheetView").classList.remove("hidden");
+    };
+    document.getElementById("copySavedBtn").onclick = () => {
+      navigator.clipboard?.writeText(document.getElementById("savedDetailText").value || "");
+    };
+    document.getElementById("deleteSavedBtn").onclick = () => {
+      const id = state.activeSavedId;
+      if (!id) return;
+      const btn = document.getElementById("deleteSavedBtn");
+      if (state.deleteConfirmId !== id) {
+        state.deleteConfirmId = id;
+        btn.textContent = "Tap again to delete";
+        return;
+      }
+      const list = loadSavedReports().filter(r => r.id !== id);
+      saveReportsList(list);
+      state.deleteConfirmId = null;
+      state.activeSavedId = null;
+      btn.textContent = "Delete";
+      renderSavedList();
+    };
+
+    document.getElementById("closeInfoBtn").onclick = () => document.getElementById("infoModal").classList.add("hidden");
+    document.getElementById("themeBtn").onclick = () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    };
+
+    renderExam();
+    renderEmergencyActions();
+  </script>
+</body>
+</html>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const val = id => $(id).value.trim();
+  const isCut = () => state.injury.toLowerCase() === "cut wound";
+
+  // Diagnosis title
+  $("injurySearch").previousElementSibling.textContent = "1. Diagnosis";
+  $("injurySearch").placeholder = "Search diagnosis...";
+
+  // PMHx: internal medicine only if there is a real disease
+  const hasPmhx = () => val("pPmhx").toLowerCase()
+    .replace(/\b(no|denies|negative for)\s+(known\s+)?((dm|htn|diabetes|hypertension|chronic diseases?)(\s*(\/|,|or|and|nor)\s*)?)+/g, "")
+    .split(/[,;\n+\/]/).map(s => s.trim())
+    .some(s => !/^(free|none|no|nil|negative|-?ve|irrelevant|na|-|لا يوجد|مفيش)?\.?$/.test(s));
+
+  const oldRender = renderEmergencyActions;
+  const fix = () => {
+    $("actionD").classList.toggle("hidden", !hasPmhx());
+    if (hasPmhx() && !$("actionD").innerHTML) renderEmergencyActions();
+  };
+  renderEmergencyActions = function () {
+    oldRender();
+    $("actionD").classList.toggle("hidden", !hasPmhx());
+  };
+  ["pPmhx", "pMot"].forEach(id => $(id).addEventListener("input", fix));
+
+  // One side field for cut wound
+  const sideBox = () => $("pSide").parentElement.classList.toggle("hidden", isCut());
+  const oldSelect = selectInjury;
+  selectInjury = function (injury, group) {
+    Object.keys(state.actions).forEach(k => state.actions[k] = "");
+    oldSelect(injury, group);
+    sideBox();
+  };
+  $("newPatientBtn").addEventListener("click", sideBox);
+
+  // MOT list, same style as Diagnosis
+  const mot = $("pMot");
+  mot.removeAttribute("list");
+  mot.autocomplete = "off";
+  const box = document.createElement("div");
+  box.className = "dropdown hidden";
+  mot.after(box);
+  const showMot = () => {
+    const q = mot.value.trim().toLowerCase();
+    box.innerHTML = "";
+    [...MOT_OPTIONS, "Sharp object"].filter(m => m.toLowerCase().includes(q)).forEach(m => {
+      const d = document.createElement("div");
+      d.className = "opt-item";
+      d.textContent = m;
+      d.onclick = () => {
+        mot.value = m;
+        mot.dispatchEvent(new Event("input"));
+        box.classList.add("hidden");
+      };
+      box.appendChild(d);
+    });
+    box.classList.toggle("hidden", !box.children.length);
+  };
+  mot.addEventListener("focus", showMot);
+  mot.addEventListener("input", showMot);
+  document.addEventListener("click", e => {
+    if (e.target !== mot && !box.contains(e.target)) box.classList.add("hidden");
+  });
+
+  // Diagnosis text
+  const list = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
+  const diagnosis = () => {
+    const raw = state.injury;
+    if (!raw) return "Not recorded";
+    const s = $(isCut() ? "woundSide" : "pSide").value;
+    const side = { Right: "RT", Left: "LT", Bilateral: "Bilateral" }[s] || "";
+    if (isCut()) {
+      const all = ["Thumb", "Index", "Middle", "Ring", "Little"];
+      const f = all.filter(x => state.woundLocs.includes(x)).map(x => x.toLowerCase());
+      const other = state.woundLocs.filter(x => !all.includes(x)).map(x => x.toLowerCase());
+      const fingers = !f.length ? "" : f.join() === "thumb" ? "thumb" : list(f) + (f.length > 1 ? " fingers" : " finger");
+      return ["Cut wound", side, [fingers, ...other].filter(Boolean).join(", ")].filter(Boolean).join(" ");
+    }
+    const isFx = /fracture(?!-)|fracture-dislocation|femoral shaft|distal femur|tibial plateau|tibial shaft|^fibula/i.test(raw);
+    if (!isFx) return [side, raw].filter(Boolean).join(" ");
+    const name = raw === "Fracture neck of femur" ? "NOF"
+      : raw.replace(/\bfracture\b(?!-)/i, "").replace(/\s+/g, " ").trim();
+    return ["#", side, name].filter(Boolean).join(" ");
+  };
+
+  // Report: one item per line
+  buildReportText = function () {
+    const L = [];
+    const add = (k, v) => { if (v) L.push(`${k}: ${v}`); };
+    const req = (k, v) => L.push(`${k}: ${v || "Not recorded"}`);
+    req("Name", val("pName"));
+    req("Age", val("pAge"));
+    add("Sex", val("pSex"));
+    req("Diagnosis", diagnosis());
+    if (isCut()) add("Wound details", val("woundDetails"));
+    req("MOT", val("pMot"));
+    req("DOT", val("pDot") && formatDot(val("pDot")));
+    req("PMHx", val("pPmhx"));
+    req("PSHx", val("pPshx"));
+    if (state.meds.includes("Anticoagulant"))
+      L.push(`On ${val("anticoagName") || "anticoagulant"}, last dose: ${formatDot(val("anticoagDate"))}`);
+    if (state.meds.includes("Insulin")) L.push("On insulin");
+    if (state.meds.includes("Corticosteroids")) L.push("On corticosteroids");
+    if (!$("bpWrap").classList.contains("hidden")) add("Blood pressure", val("pBp"));
+    if (!$("bsWrap").classList.contains("hidden")) add("Blood sugar", val("pBs"));
+    req("دفتر التأمين", val("pInsurance"));
+
+    L.push("Neurovascular:");
+    const nv = (label, key) => L.push(`- ${label}: ${state.answers[key] || "Not examined"}`);
+    nv("Pulses", "nv_pulses");
+    nv("Sensation", "nv_sensation");
+    const motors = getMotorTests(state.injury);
+    if (motors.length) motors.forEach(m => nv(m.label + " weakness", "motor_" + m.label));
+    else nv("Motor", "nv_motor");
+    motors.filter(m => state.answers["motor_" + m.label] === "Positive")
+      .forEach(m => L.push(`🚨 ${m.nerve} palsy (suspected)`));
+
+    const pos = Object.entries(state.answers)
+      .filter(([k, v]) => v === "Positive" && /^(test_|custom_)/.test(k))
+      .map(([k]) => k.replace(/^(test_|custom_)/, ""));
+    if (!isCut() && state.answers.open_wound === "Yes") pos.push("Open wound");
+    if (pos.length) L.push("Positive findings:", ...pos.map(p => "- " + p));
+
+    const acts = [
+      ["irrigation", "Irrigation", "actionA"], ["staySutures", "Stay sutures", "actionA"],
+      ["tripleAbx", "Triple antibiotics", "actionA"], ["tetanus", "Tetanus", "actionA"],
+      ["splint", "Splint", "actionB"], ["genSurg", "General surgery consult", "actionC"],
+      ["medConsult", "Internal medicine consult", "actionD"], ["uroConsult", "Urology consult", "actionE"]
+    ].filter(([k, , sec]) => state.actions[k] && !$(sec).classList.contains("hidden")
+        && !(k === "splint" && state.actions[k] === "Not done")
+        && !(k === "tetanus" && state.actions[k] === "Not given"))
+     .map(([k, label]) => `- ${label}: ${state.actions[k]}`);
+    if (acts.length) L.push("Emergency actions:", ...acts);
+
+    add("Imaging", val("imagingTxt"));
+    add("Labs", val("labsTxt"));
+    add("Other findings", val("otherFindingsTxt"));
+    add("Plan", val("planTxt"));
+    return L.join("\n");
+  };
+
+  // Saved report uses the new diagnosis format
+  const oldCreate = $("createReportBtn").onclick;
+  $("createReportBtn").onclick = () => {
+    oldCreate();
+    const all = loadSavedReports();
+    const last = all.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    if (last) { last.diagnosis = diagnosis(); saveReportsList(all); }
+  };
+
+  renderEmergencyActions();
+})();
+</script>
+<script>
+(() => {
+  const old = buildReportText;
+  buildReportText = () => {
+    const lines = old().split("\n").filter(l =>
+      !/^- .*: (Negative|Not examined|Not taken|Not done|Not prescribed|Not given)$/.test(l));
+    return lines.filter((l, i) =>
+      !/^(Neurovascular|Emergency actions):$/.test(l) || (lines[i + 1] || "").startsWith("- ")
+    ).join("\n");
+  };
+})();
+</script>
+<script>
+(() => {
+  // one sheet only
+  ["header", "main", "#infoModal"].forEach(s =>
+    document.querySelectorAll(s).forEach((el, i) => { if (i) el.remove(); }));
+
+  document.querySelector(".brand-sub").textContent = "Created by Dr. Hamza Elsharkawy";
+
+  // remember dark / light mode
+  const btn = document.getElementById("themeBtn");
+  const setTheme = t => {
+    document.documentElement.setAttribute("data-theme", t);
+    btn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+  };
+  try { const t = localStorage.getItem("ortho_theme"); if (t) setTheme(t); } catch (e) {}
+  btn.onclick = () => {
+    const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    setTheme(t);
+    try { localStorage.setItem("ortho_theme", t); } catch (e) {}
+  };
+
+  // New patient: save report, then clear
+  const np = document.getElementById("newPatientBtn");
+  const clear = np.onclick;
+  np.onclick = () => {
+    if (state.injury || document.getElementById("pName").value.trim()) {
+      try { document.getElementById("createReportBtn").onclick(); }
+      catch (e) { np.textContent = "Not saved - copy the report first"; return; }
+    }
+    clear(); clear();
+    document.getElementById("reportOutput").value = "";
+    window.scrollTo(0, 0);
+  };
+})();
+</script>
