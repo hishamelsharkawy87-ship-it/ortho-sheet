@@ -218,7 +218,11 @@
 <section class="card"><button id="lastReportsBtn" type="button" style="width:100%">📋 Last reports</button><div class="muted" style="margin-top:8px;text-align:center">Saved on this phone only; keep it locked.</div></section>
 </div>
 <section id="savedView" class="card hidden"><button id="backBtn" type="button">Back to sheet</button><div id="savedList" style="margin-top:10px"></div>
-<div id="savedDetail" class="hidden"><textarea id="savedText" style="min-height:220px"></textarea><div class="actions-bar"><button id="copySavedBtn" type="button">Copy</button><button id="delBtn" class="danger" type="button">Delete</button></div></div></section>
+<div id="savedDetail" class="hidden"><textarea id="savedText" style="min-height:220px"></textarea><div class="actions-bar"><button id="copySavedBtn" type="button">Copy</button><button id="delBtn" class="danger" type="button">Delete</button></div></div><div class="card" id="backupBox"><h2>Backup / Restore</h2>
+<div class="actions-bar"><button id="bkBtn" type="button">Backup</button><button id="rsBtn" type="button">Restore</button></div>
+<textarea id="bkTxt" placeholder="Backup text (patient data - keep it private)" style="margin-top:10px;min-height:90px" dir="ltr"></textarea>
+<div class="muted" id="bkMsg"></div></div>
+</section>
 </main>
 <div id="infoModal" class="modal-backdrop hidden"><div class="modal"><h3 id="infoTitle"></h3><p id="infoBody"></p><button id="closeInfoBtn" class="primary" type="button">Close</button></div></div>
 <script>
@@ -805,6 +809,16 @@ const theme=t=>{document.documentElement.dataset.theme=t;$("themeBtn").textConte
 try{const t=localStorage.getItem("ortho_theme");if(t)theme(t)}catch{}
 $("themeBtn").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";theme(t);try{localStorage.setItem("ortho_theme",t)}catch{}};
 reset();
+</script>
+<script>
+(()=>{const g=i=>document.getElementById(i),m=t=>g("bkMsg").textContent=t;
+g("bkBtn").onclick=async()=>{const t=g("bkTxt");t.value=JSON.stringify(load());t.select();
+try{await navigator.clipboard.writeText(t.value);m("Copied "+load().length+" reports")}catch{m("Long-press the text and copy it")}};
+g("rsBtn").onclick=()=>{try{const inc=JSON.parse(g("bkTxt").value);if(!Array.isArray(inc))throw 0;
+const map=new Map(load().map(r=>[r.id,r]));let n=0;
+inc.forEach(r=>{if(!r||!r.id||typeof r.text!=="string"||typeof r.name!=="string")return;const o=map.get(r.id);if(!o||r.updatedAt>o.updatedAt){map.set(r.id,r);n++}});
+store([...map.values()]);savedList();g("bkTxt").value="";m("Restored "+n+" reports")}catch{m("Invalid backup text")}};
+navigator.storage?.persist?.();})();
 </script>
 </body>
 </html>
